@@ -1,3 +1,32 @@
+# Git
 .git
-tmp
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Документация
 *.md
+
+# Docker-служебные
+docker/
+docker-compose.yml
+Makefile
+.dockerignore
+
+# Окружение и секреты
+.env
+.env.*
+!.env.example
+
+# Логи и временные файлы
+*.log
+tmp/
+
+# Node.js (на будущее)
+node_modules/
+
+# Системные файлы
+.DS_Store
+Thumbs.db
