@@ -1,6 +1,6 @@
 .hero {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--color-bg-dark) 0%, var(--color-bg-dark-alt) 100%);
+    color: var(--color-text-on-dark);
     padding: 80px 40px;
     border-radius: var(--radius-lg);
     margin-top: 30px;
@@ -14,12 +14,12 @@
     font-weight: 800;
     line-height: 1.2;
     margin-bottom: 20px;
-    color: #ffffff;
+    color: var(--color-text-on-dark);
 }
 
 .hero-subtitle {
     font-size: 18px;
-    color: #94a3b8;
+    color: var(--color-text-muted-on-dark);
     max-width: 720px;
     margin: 0 auto 35px auto;
     line-height: 1.6;
