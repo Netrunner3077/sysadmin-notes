@@ -1,11 +1,10 @@
 .PHONY: help up down build restart logs ps shell-php shell-nginx clean
 
-# Цель по умолчанию — help
 help:
 	@echo "Доступные команды:"
-	@echo "  make up          - запустить контейнеры (в фоне)"
+	@echo "  make up          - запустить контейнеры (без пересборки)"
 	@echo "  make down        - остановить и удалить контейнеры"
-	@echo "  make build       - пересобрать образы и запустить"
+	@echo "  make build       - пересобрать образы и запустить (после правок файлов!)"
 	@echo "  make restart     - перезапустить контейнеры"
 	@echo "  make logs        - показать логи в реальном времени"
 	@echo "  make ps          - список запущенных контейнеров"

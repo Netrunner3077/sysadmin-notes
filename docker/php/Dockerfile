@@ -1,10 +1,13 @@
 FROM php:8.3-fpm-alpine
 
-# Расширения для работы с БД (понадобятся на этапе PHP)
+# Расширения для работы с БД (пригодятся на этапе PHP)
 RUN docker-php-ext-install pdo pdo_mysql
 
 # Рабочая директория
 WORKDIR /var/www/html
 
-# Порт php-fpm (по умолчанию 9000, указываем явно)
+# Пока PHP-кода нет, копировать нечего.
+# Когда появится public/index.php — добавить:
+# COPY project-root/public /var/www/html/public
+
 EXPOSE 9000
