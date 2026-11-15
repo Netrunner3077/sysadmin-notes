@@ -7,9 +7,30 @@
 
 ## [Unreleased]
 
+### Added
+
+- Docker infrastructure: `nginx` + `php-fpm` in two containers
+- `docker-compose.yml` with build-time static bundling
+- Nginx configuration with `alias` for `/css/` and `/img/`
+- `Dockerfile` for `nginx` (custom, with baked config and static files)
+- `Dockerfile` for `php-fpm` 8.3-alpine with PDO/MySQL extensions
+- `Makefile` for container management (`up`, `down`, `build`, `logs`, `shell-*`)
+- `.dockerignore` for clean build contexts
+
+### Changed
+
+- Project now launches via `docker compose up -d` (port `8080`)
+- Static files served from `/css/` and `/img/` via nginx `alias`
+- All CSS colors extracted to `variables.css` (preparing for dark theme)
+- Dark theme skeleton added via `@media (prefers-color-scheme: dark)`
+
+### Removed
+
+- `temp/README.txt` — obsolete duplicate
+
 ## [0.1.0] - 2026-10-10
 
-### Добавлено
+### Added
 
 - 12 HTML-страниц:
   - 9 глав курса (введение, ОС, сети, инструменты, безопасность,
@@ -29,13 +50,12 @@
 - Плавная прокрутка с уважением к `prefers-reduced-motion`
 - Доступность: `aria-label`, `focus-visible`, семантические теги
 
-### Документация
+### Documentation
 
 - `README.md` — полное описание проекта, хода выполнения задания,
   соответствия критериям и roadmap
 - `CHANGELOG.md` — этот файл
 - `.gitignore` — исключения для системы контроля версий
 
-[Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/tree/development?ref_type=heads/-/compare/0.1.0...HEAD
-[Unreleased]: [0.1.0] - 2026-10-10
-[0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/tree/development?ref_type=heads/-/releases/0.1.0
+[Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/compare/0.1.0...HEAD
+[0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.1.0

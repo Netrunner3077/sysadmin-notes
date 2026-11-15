@@ -7,10 +7,10 @@
 .idea
 
 # Документация
-*.md
+README.md
+CHANGELOG.md
 
 # Docker-служебные
-docker/
 docker-compose.yml
 Makefile
 .dockerignore
@@ -18,15 +18,14 @@ Makefile
 # Окружение и секреты
 .env
 .env.*
-!.env.example
 
-# Логи и временные файлы
+# Логи и временные
 *.log
-tmp/
+temp/
 
-# Node.js (на будущее)
+# Node.js
 node_modules/
 
-# Системные файлы
+# Системные
 .DS_Store
 Thumbs.db
