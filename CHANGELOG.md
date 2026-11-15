@@ -9,24 +9,26 @@
 
 ### Added
 
-- Docker infrastructure: `nginx` + `php-fpm` in two containers
-- `docker-compose.yml` with build-time static bundling
-- Nginx configuration with `alias` for `/css/` and `/img/`
-- `Dockerfile` for `nginx` (custom, with baked config and static files)
-- `Dockerfile` for `php-fpm` 8.3-alpine with PDO/MySQL extensions
-- `Makefile` for container management (`up`, `down`, `build`, `logs`, `shell-*`)
-- `.dockerignore` for clean build contexts
+- Инфраструктура Docker: `nginx` + `php-fpm` в двух контейнерах
+- `docker-compose.yml` со статической сборкой ресурсов на этапе построения образа
+- Конфигурация Nginx с использованием `alias` для путей `/css/` и `/img/`
+- `Dockerfile` для Nginx (пользовательский образ, включающий конфигурацию и статические файлы)
+- `Dockerfile` для PHP-FPM 8.3-alpine с расширениями PDO/MySQL
+- `Makefile` для управления контейнерами (`up`, `down`, `build`, `logs`, `shell-*`)
+- `.dockerignore` для исключения лишних файлов из контекста сборки
+- Темная тема оформления, реализованная через `@media (prefers-color-scheme: dark)`
+- Раздельные переменные для цветов: `--color-bg-dark`, `--color-bg-dark-alt`, `--color-text-heading`
+- Навигационная цепочка («хлебные крошки») на всех страницах глав
 
 ### Changed
 
-- Project now launches via `docker compose up -d` (port `8080`)
-- Static files served from `/css/` and `/img/` via nginx `alias`
-- All CSS colors extracted to `variables.css` (preparing for dark theme)
-- Dark theme skeleton added via `@media (prefers-color-scheme: dark)`
+- Теперь проект запускается командой `docker compose up -d` (порт `8080`)
+- Статические файлы раздаются из директорий `/css/` и `/img/` с помощью директивы `alias` в nginx
+- Все цвета CSS вынесены в файл `variables.css`
 
 ### Removed
 
-- `temp/README.txt` — obsolete duplicate
+- `temp/README.txt` — устаревший дубликат
 
 ## [0.1.0] - 2026-10-10
 
