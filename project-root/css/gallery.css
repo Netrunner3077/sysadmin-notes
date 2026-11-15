@@ -10,7 +10,7 @@
     margin: 0;
     border-radius: var(--radius-md);
     overflow: hidden;
-    background-color: #ffffff;
+    background-color: var(--color-bg-surface);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-sm);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -42,5 +42,5 @@
     font-size: 14px;
     font-weight: 500;
     color: var(--color-text-muted);
-    background-color: #ffffff;
+    background-color: var(--color-bg-surface);
 }
