@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-14
+
 ### Added
 
 - Инфраструктура Docker: `nginx` + `php-fpm` в двух контейнерах
@@ -59,5 +61,6 @@
 - `CHANGELOG.md` — этот файл
 - `.gitignore` — исключения для системы контроля версий
 
-[Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/compare/0.1.0...HEAD
+[Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/compare/0.2.0...HEAD
+[0.2.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.2.0
 [0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.1.0
