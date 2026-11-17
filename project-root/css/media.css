@@ -35,8 +35,8 @@
         top: 100%;
         left: 0;
         right: 0;
-        background-color: var(--color-primary);
-        border-top: 1px solid #334155;
+        background-color: var(--color-bg-dark);
+        border-top: 1px solid var(--color-dropdown-border);
         padding: 20px;
         box-shadow: var(--shadow-md);
     }

@@ -7,9 +7,34 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-14
+
+### Added
+
+- Инфраструктура Docker: `nginx` + `php-fpm` в двух контейнерах
+- `docker-compose.yml` со статической сборкой ресурсов на этапе построения образа
+- Конфигурация Nginx с использованием `alias` для путей `/css/` и `/img/`
+- `Dockerfile` для Nginx (пользовательский образ, включающий конфигурацию и статические файлы)
+- `Dockerfile` для PHP-FPM 8.3-alpine с расширениями PDO/MySQL
+- `Makefile` для управления контейнерами (`up`, `down`, `build`, `logs`, `shell-*`)
+- `.dockerignore` для исключения лишних файлов из контекста сборки
+- Темная тема оформления, реализованная через `@media (prefers-color-scheme: dark)`
+- Раздельные переменные для цветов: `--color-bg-dark`, `--color-bg-dark-alt`, `--color-text-heading`
+- Навигационная цепочка («хлебные крошки») на всех страницах глав
+
+### Changed
+
+- Теперь проект запускается командой `docker compose up -d` (порт `8080`)
+- Статические файлы раздаются из директорий `/css/` и `/img/` с помощью директивы `alias` в nginx
+- Все цвета CSS вынесены в файл `variables.css`
+
+### Removed
+
+- `temp/README.txt` — устаревший дубликат
+
 ## [0.1.0] - 2026-10-10
 
-### Добавлено
+### Added
 
 - 12 HTML-страниц:
   - 9 глав курса (введение, ОС, сети, инструменты, безопасность,
@@ -29,13 +54,13 @@
 - Плавная прокрутка с уважением к `prefers-reduced-motion`
 - Доступность: `aria-label`, `focus-visible`, семантические теги
 
-### Документация
+### Documentation
 
 - `README.md` — полное описание проекта, хода выполнения задания,
   соответствия критериям и roadmap
 - `CHANGELOG.md` — этот файл
 - `.gitignore` — исключения для системы контроля версий
 
-[Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/tree/development?ref_type=heads/-/compare/0.1.0...HEAD
-[Unreleased]: [0.1.0] - 2026-10-10
-[0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/tree/development?ref_type=heads/-/releases/0.1.0
+[Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/compare/0.2.0...HEAD
+[0.2.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.2.0
+[0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.1.0
