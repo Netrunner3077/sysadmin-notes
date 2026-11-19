@@ -18,7 +18,7 @@
     top: 2px;
     width: 24px;
     height: 24px;
-    background-color: #e0f2fe;
+    background-color: var(--color-badge-bg);
     color: var(--color-blue);
     font-weight: 700;
     font-size: 13px;
@@ -40,15 +40,15 @@
     align-items: center;
     gap: 14px;
     padding: 12px 18px;
-    background-color: #ffffff;
+    background-color: var(--color-bg-surface);
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
     font-weight: 500;
 }
 
 .osi-num {
-    background-color: var(--color-primary);
-    color: #ffffff;
+    background-color: var(--color-bg-dark);
+    color: var(--color-text-on-dark);
     width: 28px;
     height: 28px;
     border-radius: var(--radius-sm);
@@ -67,7 +67,7 @@
 
 .backup-item {
     flex: 1;
-    background-color: #ffffff;
+    background-color: var(--color-bg-surface);
     padding: 24px;
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);

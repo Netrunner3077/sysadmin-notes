@@ -1,0 +1,71 @@
+.breadcrumbs {
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+.breadcrumbs-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.breadcrumbs-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-muted);
+}
+
+.breadcrumbs-item:not(:first-child)::before {
+    content: '›';
+    color: var(--color-text-muted);
+    opacity: 0.6;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.breadcrumbs-link {
+    color: var(--color-text-muted);
+    transition: color 0.2s ease;
+    border-radius: 3px;
+}
+
+.breadcrumbs-link:hover {
+    color: var(--color-accent);
+}
+
+.breadcrumbs-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.breadcrumbs-current {
+    color: var(--color-text-main);
+    font-weight: 500;
+}
+
+@media (max-width: 600px) {
+    .breadcrumbs {
+        margin-top: 16px;
+        font-size: 13px;
+    }
+
+    .breadcrumbs-list {
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    .breadcrumbs-item {
+        gap: 6px;
+    }
+
+    .breadcrumbs-item:not(:last-child) .breadcrumbs-link {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
