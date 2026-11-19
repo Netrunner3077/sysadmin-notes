@@ -4,44 +4,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/navigation.js" defer></script>
+    <script src="/js/auth.js" defer></script>
     <title>Вход &mdash; SysAdmin Notes</title>
 </head>
 
 <body>
     <header class="site-header">
         <div class="container">
-            <div class="logo">
+            <a class="logo" href="/">
                 <span class="logo-mark">SA</span>
                 <span class="logo-text">SysAdmin Notes</span>
-            </div>
+            </a>
 
-            <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
-            <label for="menu-toggle" class="burger" aria-label="Открыть меню">
+            <button class="burger" type="button" aria-label="Меню" aria-controls="main-nav" aria-expanded="false" hidden>
                 <span></span><span></span><span></span>
-            </label>
+            </button>
 
-            <nav class="main-nav">
+            <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
                 <ul class="nav-list">
-                    <li class="nav-item"><a class="nav-link" href="./index.html">Главная</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./intro.html">Введение</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./os.html">ОС</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./networks.html">Сети</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./tools.html">Инструменты</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./security.html">Безопасность</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/intro">Введение</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/os">ОС</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/networks">Сети</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tools">Инструменты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/security">Безопасность</a></li>
                     <li class="nav-item nav-item-dropdown">
-                        <a class="nav-link nav-link-dropdown" href="#more" aria-haspopup="true" aria-expanded="false">
-                            Ещё <span class="dropdown-arrow">&dtrif;</span>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-link" href="./backup.html">Резервное копирование</a></li>
-                            <li><a class="dropdown-link" href="./virtualization.html">Виртуализация</a></li>
-                            <li><a class="dropdown-link" href="./automation.html">Автоматизация</a></li>
-                            <li><a class="dropdown-link" href="./resources.html">Ресурсы</a></li>
-                            <li><a class="dropdown-link" href="./gallery.html">Галерея</a></li>
+                        <button class="nav-link nav-link-dropdown" type="button" aria-controls="more-links"
+                            aria-expanded="false" hidden>
+                            Ещё <span class="dropdown-arrow" aria-hidden="true">&dtrif;</span>
+                        </button>
+                        <ul class="dropdown-menu" id="more-links">
+                            <li><a class="dropdown-link" href="/backup">Резервное копирование</a></li>
+                            <li><a class="dropdown-link" href="/virtualization">Виртуализация</a></li>
+                            <li><a class="dropdown-link" href="/automation">Автоматизация</a></li>
+                            <li><a class="dropdown-link" href="/resources">Ресурсы</a></li>
+                            <li><a class="dropdown-link" href="/gallery">Галерея</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="./auth.html">Вход</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auth">Вход</a></li>
                 </ul>
             </nav>
         </div>
@@ -51,7 +53,7 @@
         <nav class="breadcrumbs" aria-label="Хлебные крошки">
             <ol class="breadcrumbs-list">
                 <li class="breadcrumbs-item">
-                    <a class="breadcrumbs-link" href="./index.html">Главная</a>
+                    <a class="breadcrumbs-link" href="/">Главная</a>
                 </li>
                 <li class="breadcrumbs-item">
                     <span class="breadcrumbs-current" aria-current="page">Вход</span>
@@ -59,31 +61,60 @@
             </ol>
         </nav>
         <section class="section auth-section">
-            <h2 class="section-title">Вход в личный кабинет</h2>
+            <h1 class="section-title">Вход в личный кабинет</h1>
             <p class="section-text">
-                Войдите в аккаунт или создайте новый, чтобы сохранять прогресс и получать
-                новые материалы.
+                Формы работают в деморежиме. Для проверки можно использовать вымышленные данные.
             </p>
 
-            <div class="auth-switch">
+            <nav class="auth-switch" aria-label="Режим формы">
                 <a class="auth-switch-link" href="#login">Вход</a>
                 <a class="auth-switch-link" href="#register">Регистрация</a>
-            </div>
+            </nav>
+            <p class="note auth-script-note">Для проверки формы в деморежиме требуется JavaScript.</p>
 
             <div class="auth-panel" id="login">
-                <form class="form" action="#" method="post" novalidate>
+                <form class="form" action="#" method="post" id="login-form">
+                    <input type="hidden" name="_csrf" value="">
                     <div class="form-group">
                         <label class="form-label" for="login-email">Email</label>
-                        <input class="form-input" type="email" id="login-email" name="login-email"
-                            placeholder="admin@example.com" autocomplete="email" required>
-                        <span class="form-error">Введите корректный email</span>
+                        <div class="form-group-with-icon">
+                            <svg class="form-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <path d="m22 7-10 5L2 7"/>
+                            </svg>
+                            <input class="form-input form-input-icon" type="email" id="login-email" name="login-email"
+                                placeholder="admin@example.com" autocomplete="email" required
+                                aria-describedby="login-email-error">
+                        </div>
+                        <span class="form-error" id="login-email-error" data-message="Введите корректный email"></span>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="login-password">Пароль</label>
-                        <input class="form-input" type="password" id="login-password" name="login-password"
-                            placeholder="Не менее 8 символов" autocomplete="current-password" minlength="8" required>
-                        <span class="form-error">Пароль должен быть не короче 8 символов</span>
+                        <div class="form-group-with-icon">
+                            <svg class="form-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <input class="form-input form-input-icon form-input-with-toggle" type="password"
+                                id="login-password" name="login-password" placeholder="Не менее 8 символов"
+                                autocomplete="current-password" minlength="8" required
+                                aria-describedby="login-password-error">
+                            <button class="form-toggle-password" type="button" aria-controls="login-password"
+                                aria-label="Показать пароль" hidden>
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path class="form-eye-slash" d="m3 3 18 18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="form-error" id="login-password-error"
+                            data-message="Пароль должен быть не короче 8 символов"></span>
                     </div>
 
                     <div class="form-group form-group-inline">
@@ -91,42 +122,84 @@
                         <label class="form-label form-label-checkbox" for="remember">Запомнить меня</label>
                     </div>
 
-                    <button class="btn btn-primary form-submit" type="submit">Войти</button>
+                    <button class="btn btn-primary form-submit" type="submit" disabled>Войти</button>
+                    <p class="form-status" role="status" aria-live="polite"></p>
                 </form>
             </div>
 
             <div class="auth-panel" id="register">
-                <form class="form" action="#" method="post" novalidate>
+                <form class="form" action="#" method="post" id="register-form">
+                    <input type="hidden" name="_csrf" value="">
                     <div class="form-group">
                         <label class="form-label" for="reg-name">Имя</label>
-                        <input class="form-input" type="text" id="reg-name" name="reg-name"
-                            placeholder="Как к вам обращаться" autocomplete="name" minlength="2" required>
-                        <span class="form-error">Имя должно содержать минимум 2 символа</span>
+                        <div class="form-group-with-icon">
+                            <svg class="form-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="7" r="4"/>
+                                <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/>
+                            </svg>
+                            <input class="form-input form-input-icon" type="text" id="reg-name" name="reg-name"
+                                placeholder="Как к вам обращаться" autocomplete="name" minlength="2" required
+                                aria-describedby="reg-name-error">
+                        </div>
+                        <span class="form-error" id="reg-name-error"
+                            data-message="Имя должно содержать минимум 2 символа"></span>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="reg-email">Email</label>
-                        <input class="form-input" type="email" id="reg-email" name="reg-email"
-                            placeholder="admin@example.com" autocomplete="email" required>
-                        <span class="form-error">Введите корректный email</span>
+                        <div class="form-group-with-icon">
+                            <svg class="form-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <path d="m22 7-10 5L2 7"/>
+                            </svg>
+                            <input class="form-input form-input-icon" type="email" id="reg-email" name="reg-email"
+                                placeholder="admin@example.com" autocomplete="email" required
+                                aria-describedby="reg-email-error">
+                        </div>
+                        <span class="form-error" id="reg-email-error" data-message="Введите корректный email"></span>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" for="reg-password">Пароль</label>
-                        <input class="form-input" type="password" id="reg-password" name="reg-password"
-                            placeholder="Не менее 8 символов" autocomplete="new-password" minlength="8" required>
-                        <span class="form-error">Пароль должен быть не короче 8 символов</span>
+                        <div class="form-group-with-icon">
+                            <svg class="form-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <input class="form-input form-input-icon form-input-with-toggle" type="password"
+                                id="reg-password" name="reg-password" placeholder="Не менее 8 символов"
+                                autocomplete="new-password" minlength="8" required
+                                aria-describedby="reg-password-error">
+                            <button class="form-toggle-password" type="button" aria-controls="reg-password"
+                                aria-label="Показать пароль" hidden>
+                                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                    <path class="form-eye-slash" d="m3 3 18 18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <span class="form-error" id="reg-password-error"
+                            data-message="Пароль должен быть не короче 8 символов"></span>
                     </div>
 
                     <div class="form-group form-group-inline">
-                        <input class="form-checkbox" type="checkbox" id="agree" name="agree" required>
+                        <input class="form-checkbox" type="checkbox" id="agree" name="agree" required
+                            aria-describedby="agree-error">
                         <label class="form-label form-label-checkbox" for="agree">
                             Согласен с условиями использования
                         </label>
-                        <span class="form-error">Подтвердите согласие</span>
+                        <span class="form-error" id="agree-error" data-message="Подтвердите согласие"></span>
                     </div>
 
-                    <button class="btn btn-primary form-submit" type="submit">Создать аккаунт</button>
+                    <button class="btn btn-primary form-submit" type="submit" disabled>Создать аккаунт</button>
+                    <p class="form-status" role="status" aria-live="polite"></p>
                 </form>
             </div>
         </section>
@@ -144,10 +217,10 @@
             <div class="footer-column">
                 <h4 class="footer-title">Разделы</h4>
                 <ul class="footer-list">
-                    <li class="footer-item"><a class="footer-link" href="./index.html">Главная</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./intro.html">Введение</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./tools.html">Инструменты</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./auth.html">Вход</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/">Главная</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/intro">Введение</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/tools">Инструменты</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/auth">Вход</a></li>
                 </ul>
             </div>
             <div class="footer-column">
@@ -161,6 +234,8 @@
             </div>
         </div>
     </footer>
+
+    <script src="/js/animations.js" defer></script>
 </body>
 
 </html>

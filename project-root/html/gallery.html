@@ -4,44 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/navigation.js" defer></script>
     <title>Галерея &mdash; SysAdmin Notes</title>
 </head>
 
 <body>
     <header class="site-header">
         <div class="container">
-            <div class="logo">
+            <a class="logo" href="/">
                 <span class="logo-mark">SA</span>
                 <span class="logo-text">SysAdmin Notes</span>
-            </div>
+            </a>
 
-            <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
-            <label for="menu-toggle" class="burger" aria-label="Открыть меню">
+            <button class="burger" type="button" aria-label="Меню" aria-controls="main-nav" aria-expanded="false" hidden>
                 <span></span><span></span><span></span>
-            </label>
+            </button>
 
-            <nav class="main-nav">
+            <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
                 <ul class="nav-list">
-                    <li class="nav-item"><a class="nav-link" href="./index.html">Главная</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./intro.html">Введение</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./os.html">ОС</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./networks.html">Сети</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./tools.html">Инструменты</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./security.html">Безопасность</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/intro">Введение</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/os">ОС</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/networks">Сети</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tools">Инструменты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/security">Безопасность</a></li>
                     <li class="nav-item nav-item-dropdown">
-                        <a class="nav-link nav-link-dropdown" href="#more" aria-haspopup="true" aria-expanded="false">
-                            Ещё <span class="dropdown-arrow">&dtrif;</span>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-link" href="./backup.html">Резервное копирование</a></li>
-                            <li><a class="dropdown-link" href="./virtualization.html">Виртуализация</a></li>
-                            <li><a class="dropdown-link" href="./automation.html">Автоматизация</a></li>
-                            <li><a class="dropdown-link" href="./resources.html">Ресурсы</a></li>
-                            <li><a class="dropdown-link" href="./gallery.html">Галерея</a></li>
+                        <button class="nav-link nav-link-dropdown" type="button" aria-controls="more-links"
+                            aria-expanded="false" hidden>
+                            Ещё <span class="dropdown-arrow" aria-hidden="true">&dtrif;</span>
+                        </button>
+                        <ul class="dropdown-menu" id="more-links">
+                            <li><a class="dropdown-link" href="/backup">Резервное копирование</a></li>
+                            <li><a class="dropdown-link" href="/virtualization">Виртуализация</a></li>
+                            <li><a class="dropdown-link" href="/automation">Автоматизация</a></li>
+                            <li><a class="dropdown-link" href="/resources">Ресурсы</a></li>
+                            <li><a class="dropdown-link" href="/gallery">Галерея</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="./auth.html">Вход</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auth">Вход</a></li>
                 </ul>
             </nav>
         </div>
@@ -51,7 +52,7 @@
         <nav class="breadcrumbs" aria-label="Хлебные крошки">
             <ol class="breadcrumbs-list">
                 <li class="breadcrumbs-item">
-                    <a class="breadcrumbs-link" href="./index.html">Главная</a>
+                    <a class="breadcrumbs-link" href="/">Главная</a>
                 </li>
                 <li class="breadcrumbs-item">
                     <span class="breadcrumbs-current" aria-current="page">Галерея</span>
@@ -75,22 +76,22 @@
 
             <div class="gallery">
                 <figure class="gallery-item">
-                    <img src="../img/rack.png" alt="Серверная стойка с оборудованием">
+                    <img src="/img/rack.png" alt="Серверная стойка с оборудованием">
                     <figcaption class="gallery-caption">Серверная стойка 42U</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/blade.jpg" alt="Лезвийный сервер">
+                    <img src="/img/blade.jpg" alt="Лезвийный сервер">
                     <figcaption class="gallery-caption">Лезвийный сервер</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/storage.jpg" alt="Система хранения данных">
+                    <img src="/img/storage.jpg" alt="Система хранения данных">
                     <figcaption class="gallery-caption">СХД с дисковыми полками</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/switch.jpg" alt="Коммутатор">
+                    <img src="/img/switch.jpg" alt="Коммутатор">
                     <figcaption class="gallery-caption">Управляемый коммутатор</figcaption>
                 </figure>
             </div>
@@ -105,17 +106,17 @@
 
             <div class="gallery">
                 <figure class="gallery-item gallery-item-wide">
-                    <img src="../img/topology-star.jpg" alt="Топология звезда">
+                    <img src="/img/topology-star.png" alt="Топология звезда">
                     <figcaption class="gallery-caption">Топология &laquo;звезда&raquo;</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/topology-ring.jpg" alt="Топология кольцо">
+                    <img src="/img/topology-ring.webp" alt="Топология кольцо">
                     <figcaption class="gallery-caption">Топология &laquo;кольцо&raquo;</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/client-server.jpg" alt="Схема клиент-сервер">
+                    <img src="/img/client-server.png" alt="Схема клиент-сервер">
                     <figcaption class="gallery-caption">Клиент-серверное взаимодействие</figcaption>
                 </figure>
             </div>
@@ -130,17 +131,17 @@
 
             <div class="gallery">
                 <figure class="gallery-item">
-                    <img src="../img/terminal.jpg" alt="Терминал Linux">
+                    <img src="/img/terminal.jpg" alt="Терминал Linux">
                     <figcaption class="gallery-caption">Bash в Linux</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/powershell.jpg" alt="PowerShell">
+                    <img src="/img/powershell.png" alt="PowerShell">
                     <figcaption class="gallery-caption">PowerShell в Windows</figcaption>
                 </figure>
 
                 <figure class="gallery-item">
-                    <img src="../img/dashboard.jpg" alt="Панель мониторинга">
+                    <img src="/img/dashboard.jpg" alt="Панель мониторинга">
                     <figcaption class="gallery-caption">Grafana-дашборд</figcaption>
                 </figure>
             </div>
@@ -159,10 +160,10 @@
             <div class="footer-column">
                 <h4 class="footer-title">Разделы</h4>
                 <ul class="footer-list">
-                    <li class="footer-item"><a class="footer-link" href="./index.html">Главная</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./intro.html">Введение</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./tools.html">Инструменты</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./gallery.html">Галерея</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/">Главная</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/intro">Введение</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/tools">Инструменты</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/gallery">Галерея</a></li>
                 </ul>
             </div>
             <div class="footer-column">
@@ -176,6 +177,8 @@
             </div>
         </div>
     </footer>
+
+    <script src="/js/animations.js" defer></script>
 </body>
 
 </html>

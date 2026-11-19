@@ -1,4 +1,5 @@
 .form {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -18,9 +19,16 @@
     color: var(--color-text-heading);
 }
 
+.form-group:focus-within .form-label,
+.form-group:focus-within .form-icon {
+    color: var(--color-accent-text);
+}
+
 .form-input {
+    width: 100%;
+    min-width: 0;
     padding: 12px 16px;
-    font-size: 15px;
+    font-size: 16px;
     color: var(--color-text-main);
     background-color: var(--color-bg-surface);
     border: 1px solid var(--color-border);
@@ -30,6 +38,7 @@
 
 .form-input::placeholder {
     color: var(--color-input-placeholder);
+    opacity: 1;
 }
 
 .form-input:hover {
@@ -43,7 +52,8 @@
 }
 
 .form-input:focus-visible {
-    outline: none;
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
 }
 
 .form-input:user-invalid {
@@ -66,30 +76,27 @@
 }
 
 .form-error {
-    display: none;
     font-size: 13px;
     color: var(--color-error-text);
     line-height: 1.4;
 }
 
-.form-input:user-invalid ~ .form-error {
-    display: block;
+.form-error:empty {
+    display: none;
 }
 
 @supports not selector(:user-invalid) {
-    .form-input:invalid:not(:placeholder-shown) {
+    .form-input[aria-invalid="true"] {
         border-color: var(--color-error);
         background-color: var(--color-error-bg);
-    }
-    .form-input:invalid:not(:placeholder-shown) ~ .form-error {
-        display: block;
     }
 }
 
 .form-group-inline {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
 }
 
 .form-checkbox {
@@ -106,11 +113,7 @@
 }
 
 .form-group-inline .form-error {
-    flex-basis: 100%;
-}
-
-.form-checkbox:user-invalid ~ .form-error {
-    display: block;
+    grid-column: 2;
 }
 
 .form-submit {
@@ -118,8 +121,16 @@
     padding: 14px 40px;
 }
 
+.form-submit:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+}
+
 .auth-switch {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
     margin-bottom: 30px;
@@ -133,7 +144,6 @@
     background-color: var(--color-bg-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .auth-switch-link:hover {
@@ -141,8 +151,24 @@
     border-color: var(--color-border-strong);
 }
 
+.auth-switch-link.is-active {
+    color: var(--color-text-on-accent);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.auth-switch-link.is-active:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
+.auth-script-note {
+    margin-bottom: 20px;
+}
+
 .auth-panel {
     display: none;
+    scroll-margin-top: 160px;
 }
 
 .auth-panel:target {
@@ -151,4 +177,65 @@
 
 .auth-section:not(:has(.auth-panel:target)) #login {
     display: block;
+}
+
+.form-group-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--color-text-muted);
+    pointer-events: none;
+}
+
+.form-input-icon {
+    padding-left: 44px;
+}
+
+.form-group-with-icon:has(.form-toggle-password:not([hidden])) .form-input-with-toggle {
+    padding-right: 56px;
+}
+
+.form-toggle-password:not([hidden]) {
+    position: absolute;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-text-muted);
+    border-radius: var(--radius-sm);
+}
+
+.form-toggle-password:hover,
+.form-input-with-toggle[type="text"] + .form-toggle-password {
+    color: var(--color-accent-text);
+    background-color: var(--color-bg-row-hover);
+}
+
+.form-input-with-toggle[type="password"] + .form-toggle-password .form-eye-slash {
+    display: none;
+}
+
+.form-status {
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--color-note-text);
+    background-color: var(--color-note-bg);
+    border: 1px solid var(--color-note-border);
+    border-radius: var(--radius-sm);
+}
+
+.form-status:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
 }

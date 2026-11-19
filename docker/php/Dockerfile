@@ -6,8 +6,7 @@ RUN docker-php-ext-install pdo pdo_mysql
 # Рабочая директория
 WORKDIR /var/www/html
 
-# Пока PHP-кода нет, копировать нечего.
-# Когда появится public/index.php — добавить:
-# COPY project-root/public /var/www/html/public
+# PHP использует публичные файлы и закрытые исходники страниц.
+COPY project-root/ /var/www/html/
 
 EXPOSE 9000

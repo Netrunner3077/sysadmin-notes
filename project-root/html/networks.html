@@ -4,44 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/navigation.js" defer></script>
     <title>Сети и протоколы &mdash; SysAdmin Notes</title>
 </head>
 
 <body>
     <header class="site-header">
         <div class="container">
-            <div class="logo">
+            <a class="logo" href="/">
                 <span class="logo-mark">SA</span>
                 <span class="logo-text">SysAdmin Notes</span>
-            </div>
+            </a>
 
-            <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
-            <label for="menu-toggle" class="burger" aria-label="Открыть меню">
+            <button class="burger" type="button" aria-label="Меню" aria-controls="main-nav" aria-expanded="false" hidden>
                 <span></span><span></span><span></span>
-            </label>
+            </button>
 
-            <nav class="main-nav">
+            <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
                 <ul class="nav-list">
-                    <li class="nav-item"><a class="nav-link" href="./index.html">Главная</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./intro.html">Введение</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./os.html">ОС</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./networks.html">Сети</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./tools.html">Инструменты</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./security.html">Безопасность</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/intro">Введение</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/os">ОС</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/networks">Сети</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tools">Инструменты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/security">Безопасность</a></li>
                     <li class="nav-item nav-item-dropdown">
-                        <a class="nav-link nav-link-dropdown" href="#more" aria-haspopup="true" aria-expanded="false">
-                            Ещё <span class="dropdown-arrow">&dtrif;</span>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-link" href="./backup.html">Резервное копирование</a></li>
-                            <li><a class="dropdown-link" href="./virtualization.html">Виртуализация</a></li>
-                            <li><a class="dropdown-link" href="./automation.html">Автоматизация</a></li>
-                            <li><a class="dropdown-link" href="./resources.html">Ресурсы</a></li>
-                            <li><a class="dropdown-link" href="./gallery.html">Галерея</a></li>
+                        <button class="nav-link nav-link-dropdown" type="button" aria-controls="more-links"
+                            aria-expanded="false" hidden>
+                            Ещё <span class="dropdown-arrow" aria-hidden="true">&dtrif;</span>
+                        </button>
+                        <ul class="dropdown-menu" id="more-links">
+                            <li><a class="dropdown-link" href="/backup">Резервное копирование</a></li>
+                            <li><a class="dropdown-link" href="/virtualization">Виртуализация</a></li>
+                            <li><a class="dropdown-link" href="/automation">Автоматизация</a></li>
+                            <li><a class="dropdown-link" href="/resources">Ресурсы</a></li>
+                            <li><a class="dropdown-link" href="/gallery">Галерея</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="./auth.html">Вход</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auth">Вход</a></li>
                 </ul>
             </nav>
         </div>
@@ -51,10 +52,10 @@
         <nav class="breadcrumbs" aria-label="Хлебные крошки">
             <ol class="breadcrumbs-list">
                 <li class="breadcrumbs-item">
-                    <a class="breadcrumbs-link" href="./index.html">Главная</a>
+                    <a class="breadcrumbs-link" href="/">Главная</a>
                 </li>
                 <li class="breadcrumbs-item">
-                    <a class="breadcrumbs-link" href="./index.html#part-2">Часть II. Инфраструктура</a>
+                    <a class="breadcrumbs-link" href="/#part-2">Часть II. Инфраструктура</a>
                 </li>
                 <li class="breadcrumbs-item">
                     <span class="breadcrumbs-current" aria-current="page">Сети и протоколы</span>
@@ -62,285 +63,322 @@
             </ol>
         </nav>
         <section class="hero">
-            <h1 class="hero-title">Сети и протоколы</h1>
+            <h1 class="hero-title" id="chapter-title">Сети и протоколы</h1>
             <p class="hero-subtitle">
                 Как компьютеры находят друг друга, договариваются о правилах общения
                 и передают данные без потерь. Глава 3 учебного курса.
             </p>
         </section>
 
-        <section class="section">
-            <h2 class="section-title">Зачем сисадмину сети</h2>
-            <p class="section-text">
-                Можно идеально настроить сервер, но если он не имеет доступа к сети &mdash; он
-                бесполезен. Понимание сетей отличает уверенного администратора от новичка,
-                который &laquo;нажимает кнопки по инструкции&raquo;. Без сетей нет ни интернета, ни
-                корпоративной инфраструктуры, ни облачных сервисов.
-            </p>
+        <button class="toc-toggle-btn" type="button" aria-controls="toc-drawer" aria-expanded="false" hidden>
+            <span class="toc-toggle-icon" aria-hidden="true">☰</span>
+            Содержание
+        </button>
 
-            <div class="cards">
-                <article class="card">
-                    <h3 class="card-title">Связность</h3>
-                    <p class="card-text">
-                        Устройства должны уметь находить друг друга. За это отвечают
-                        IP-адресация и маршрутизация.
+        <div class="chapter-layout">
+            <aside class="toc" aria-label="Оглавление страницы">
+                <div class="toc-header">
+                    <h2 class="toc-title" id="toc-title">Содержание</h2>
+                    <button class="toc-close" type="button" aria-label="Закрыть оглавление" hidden>&times;</button>
+                </div>
+                <nav class="toc-nav" aria-labelledby="toc-title">
+                    <ol class="toc-list">
+                        <li class="toc-item"><a class="toc-link" href="#why-networks">Зачем сисадмину сети</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#osi-model">Модель OSI</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#tcp-ip">Стек TCP/IP</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#ip-addressing">IP-адресация</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#protocols">Ключевые протоколы</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#routing">Маршрутизация</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#services">Службы сети</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#diagnostics">Диагностика сети</a></li>
+                        <li class="toc-item"><a class="toc-link" href="#practice-tip">Практический совет</a></li>
+                    </ol>
+                </nav>
+            </aside>
+
+            <article class="chapter-content" aria-labelledby="chapter-title">
+                <section class="section" id="why-networks" tabindex="-1">
+                    <h2 class="section-title">Зачем сисадмину сети</h2>
+                    <p class="section-text">
+                        Можно идеально настроить сервер, но если он не имеет доступа к сети &mdash; он
+                        бесполезен. Понимание сетей отличает уверенного администратора от новичка,
+                        который &laquo;нажимает кнопки по инструкции&raquo;. Без сетей нет ни интернета, ни
+                        корпоративной инфраструктуры, ни облачных сервисов.
                     </p>
-                </article>
-                <article class="card">
-                    <h3 class="card-title">Надёжность</h3>
-                    <p class="card-text">
-                        Данные могут теряться, дублироваться, приходить не в том порядке.
-                        Протоколы решают эти проблемы.
+
+                    <div class="cards">
+                        <article class="card">
+                            <h3 class="card-title">Связность</h3>
+                            <p class="card-text">
+                                Устройства должны уметь находить друг друга. За это отвечают
+                                IP-адресация и маршрутизация.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3 class="card-title">Надёжность</h3>
+                            <p class="card-text">
+                                Данные могут теряться, дублироваться, приходить не в том порядке.
+                                Протоколы решают эти проблемы.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3 class="card-title">Безопасность</h3>
+                            <p class="card-text">
+                                Передача данных должна быть защищена. Шифрование, VPN и файрволы
+                                работают на сетевом уровне.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="section section-alt" id="osi-model" tabindex="-1">
+                    <h2 class="section-title">Модель OSI: семь уровней</h2>
+                    <p class="section-text">
+                        Эталонная модель OSI описывает, как данные проходят путь от приложения
+                        на одном компьютере до приложения на другом. Каждый уровень решает свою
+                        задачу и общается только с соседними уровнями.
                     </p>
-                </article>
-                <article class="card">
-                    <h3 class="card-title">Безопасность</h3>
-                    <p class="card-text">
-                        Передача данных должна быть защищена. Шифрование, VPN и файрволы
-                        работают на сетевом уровне.
+
+                    <ul class="osi-list">
+                        <li class="osi-item"><span class="osi-num">7</span> Прикладной &mdash; HTTP, FTP, SMTP, DNS</li>
+                        <li class="osi-item"><span class="osi-num">6</span> Представления &mdash; кодировки, шифрование, сжатие
+                        </li>
+                        <li class="osi-item"><span class="osi-num">5</span> Сеансовый &mdash; установка и разрыв сессий</li>
+                        <li class="osi-item"><span class="osi-num">4</span> Транспортный &mdash; TCP, UDP, порты</li>
+                        <li class="osi-item"><span class="osi-num">3</span> Сетевой &mdash; IP, ICMP, маршрутизация</li>
+                        <li class="osi-item"><span class="osi-num">2</span> Канальный &mdash; Ethernet, MAC-адреса, коммутаторы
+                        </li>
+                        <li class="osi-item"><span class="osi-num">1</span> Физический &mdash; кабели, сигналы, разъёмы</li>
+                    </ul>
+
+                    <blockquote class="quote">
+                        &laquo;Не понимаешь, на каком уровне проблема &mdash; начинай снизу.
+                        Кабель, потом интерфейс, потом маршрут, потом приложение.&raquo;
+                    </blockquote>
+                </section>
+
+                <section class="section" id="tcp-ip" tabindex="-1">
+                    <h2 class="section-title">Стек TCP/IP</h2>
+                    <p class="section-text">
+                        На практике чаще используют не семь уровней OSI, а четыре уровня модели
+                        TCP/IP. Именно она лежит в основе интернета и современных локальных сетей.
                     </p>
-                </article>
-            </div>
-        </section>
 
-        <section class="section section-alt">
-            <h2 class="section-title">Модель OSI: семь уровней</h2>
-            <p class="section-text">
-                Эталонная модель OSI описывает, как данные проходят путь от приложения
-                на одном компьютере до приложения на другом. Каждый уровень решает свою
-                задачу и общается только с соседними уровнями.
-            </p>
+                    <div class="table-scroll" role="region" aria-label="Стек TCP/IP" tabindex="0">
+                        <table class="compare-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="th-feature">Уровень TCP/IP</th>
+                                    <th scope="col" class="th-windows">Соответствие в OSI</th>
+                                    <th scope="col" class="th-linux">Протоколы</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="td-feature">Прикладной</td>
+                                    <td>7, 6, 5</td>
+                                    <td>HTTP, DNS, SMTP, SSH</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">Транспортный</td>
+                                    <td>4</td>
+                                    <td>TCP, UDP</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">Межсетевой</td>
+                                    <td>3</td>
+                                    <td>IP, ICMP, ARP</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">Канальный</td>
+                                    <td>2, 1</td>
+                                    <td>Ethernet, Wi-Fi</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-            <ul class="osi-list">
-                <li class="osi-item"><span class="osi-num">7</span> Прикладной &mdash; HTTP, FTP, SMTP, DNS</li>
-                <li class="osi-item"><span class="osi-num">6</span> Представления &mdash; кодировки, шифрование, сжатие
-                </li>
-                <li class="osi-item"><span class="osi-num">5</span> Сеансовый &mdash; установка и разрыв сессий</li>
-                <li class="osi-item"><span class="osi-num">4</span> Транспортный &mdash; TCP, UDP, порты</li>
-                <li class="osi-item"><span class="osi-num">3</span> Сетевой &mdash; IP, ICMP, маршрутизация</li>
-                <li class="osi-item"><span class="osi-num">2</span> Канальный &mdash; Ethernet, MAC-адреса, коммутаторы
-                </li>
-                <li class="osi-item"><span class="osi-num">1</span> Физический &mdash; кабели, сигналы, разъёмы</li>
-            </ul>
-
-            <blockquote class="quote">
-                &laquo;Не понимаешь, на каком уровне проблема &mdash; начинай снизу.
-                Кабель, потом интерфейс, потом маршрут, потом приложение.&raquo;
-            </blockquote>
-        </section>
-
-        <section class="section">
-            <h2 class="section-title">Стек TCP/IP</h2>
-            <p class="section-text">
-                На практике чаще используют не семь уровней OSI, а четыре уровня модели
-                TCP/IP. Именно она лежит в основе интернета и современных локальных сетей.
-            </p>
-
-            <table class="compare-table">
-                <thead>
-                    <tr>
-                        <th class="th-feature">Уровень TCP/IP</th>
-                        <th class="th-windows">Соответствие в OSI</th>
-                        <th class="th-linux">Протоколы</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="td-feature">Прикладной</td>
-                        <td>7, 6, 5</td>
-                        <td>HTTP, DNS, SMTP, SSH</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">Транспортный</td>
-                        <td>4</td>
-                        <td>TCP, UDP</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">Межсетевой</td>
-                        <td>3</td>
-                        <td>IP, ICMP, ARP</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">Канальный</td>
-                        <td>2, 1</td>
-                        <td>Ethernet, Wi-Fi</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="section section-alt">
-            <h2 class="section-title">IP-адресация</h2>
-            <p class="section-text">
-                IP-адрес &mdash; это &laquo;почтовый адрес&raquo; устройства в сети. Без него невозможно
-                отправить или получить пакет данных. Адреса бывают двух версий: IPv4 и IPv6.
-            </p>
-
-            <h3 class="subsection-title">IPv4 и IPv6</h3>
-            <div class="cards">
-                <article class="card">
-                    <h3 class="card-title">IPv4</h3>
-                    <p class="card-text">
-                        32-битный адрес. Пример: <code>192.168.1.10</code>.
-                        Всего около 4,3 млрд адресов &mdash; и они давно закончились.
+                <section class="section section-alt" id="ip-addressing" tabindex="-1">
+                    <h2 class="section-title">IP-адресация</h2>
+                    <p class="section-text">
+                        IP-адрес &mdash; это &laquo;почтовый адрес&raquo; устройства в сети. Без него невозможно
+                        отправить или получить пакет данных. Адреса бывают двух версий: IPv4 и IPv6.
                     </p>
-                </article>
-                <article class="card">
-                    <h3 class="card-title">IPv6</h3>
-                    <p class="card-text">
-                        128-битный адрес. Пример: <code>2001:0db8::1428:57ab</code>.
-                        Практически неисчерпаемое пространство.
+
+                    <h3 class="subsection-title">IPv4 и IPv6</h3>
+                    <div class="cards">
+                        <article class="card">
+                            <h3 class="card-title">IPv4</h3>
+                            <p class="card-text">
+                                32-битный адрес. Пример: <code>192.168.1.10</code>.
+                                Всего около 4,3 млрд адресов &mdash; и они давно закончились.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3 class="card-title">IPv6</h3>
+                            <p class="card-text">
+                                128-битный адрес. Пример: <code>2001:0db8::1428:57ab</code>.
+                                Практически неисчерпаемое пространство.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3 class="card-title">NAT</h3>
+                            <p class="card-text">
+                                Трансляция адресов: множество устройств локальной сети выходят
+                                в интернет через один публичный IPv4-адрес.
+                            </p>
+                        </article>
+                    </div>
+
+                    <h3 class="subsection-title">Частные диапазоны IPv4</h3>
+                    <ul class="osi-list">
+                        <li class="osi-item">
+                            <span class="osi-num">10</span>
+                            <span><code>10.0.0.0/8</code> &mdash; крупные корпоративные сети</span>
+                        </li>
+                        <li class="osi-item">
+                            <span class="osi-num">172</span>
+                            <span><code>172.16.0.0/12</code> &mdash; средние сети</span>
+                        </li>
+                        <li class="osi-item">
+                            <span class="osi-num">192</span>
+                            <span><code>192.168.0.0/16</code> &mdash; домашние и офисные сети</span>
+                        </li>
+                    </ul>
+
+                    <h3 class="subsection-title">Маска подсети и CIDR</h3>
+                    <p class="section-text">
+                        Маска показывает, какая часть адреса относится к сети, а какая &mdash; к устройству
+                        внутри неё. Запись <code>/24</code> означает, что первые 24 бита &mdash; это сеть,
+                        оставшиеся 8 &mdash; хосты. В подсети <code>/24</code> помещается 254 устройства.
                     </p>
-                </article>
-                <article class="card">
-                    <h3 class="card-title">NAT</h3>
-                    <p class="card-text">
-                        Трансляция адресов: множество устройств локальной сети выходят
-                        в интернет через один публичный IPv4-адрес.
+                </section>
+
+                <section class="section" id="protocols" tabindex="-1">
+                    <h2 class="section-title">Ключевые протоколы</h2>
+                    <p class="section-text">
+                        Протокол &mdash; это правила общения. Разные протоколы отвечают за разные задачи:
+                        одни находят адреса, другие передают файлы, третьи синхронизируют время.
                     </p>
-                </article>
-            </div>
 
-            <h3 class="subsection-title">Частные диапазоны IPv4</h3>
-            <ul class="osi-list">
-                <li class="osi-item"><span class="osi-num">10</span> <code>10.0.0.0/8</code> &mdash; крупные
-                    корпоративные сети</li>
-                <li class="osi-item"><span class="osi-num">172</span> <code>172.16.0.0/12</code> &mdash; средние сети
-                </li>
-                <li class="osi-item"><span class="osi-num">192</span> <code>192.168.0.0/16</code> &mdash; домашние и
-                    офисные сети</li>
-            </ul>
+                    <div class="table-scroll" role="region" aria-label="Ключевые протоколы" tabindex="0">
+                        <table class="compare-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="th-feature">Протокол</th>
+                                    <th scope="col" class="th-windows">Назначение</th>
+                                    <th scope="col" class="th-linux">Порт</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="td-feature">HTTP / HTTPS</td>
+                                    <td>Веб-трафик</td>
+                                    <td>80 / 443</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">DNS</td>
+                                    <td>Преобразование имён в IP-адреса</td>
+                                    <td>53</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">DHCP</td>
+                                    <td>Автоматическая выдача IP-адресов</td>
+                                    <td>67 / 68</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">SSH</td>
+                                    <td>Безопасный удалённый доступ</td>
+                                    <td>22</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">RDP</td>
+                                    <td>Удалённый рабочий стол Windows</td>
+                                    <td>3389</td>
+                                </tr>
+                                <tr>
+                                    <td class="td-feature">SMTP / IMAP</td>
+                                    <td>Отправка и получение почты</td>
+                                    <td>25 / 143</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-            <h3 class="subsection-title">Маска подсети и CIDR</h3>
-            <p class="section-text">
-                Маска показывает, какая часть адреса относится к сети, а какая &mdash; к устройству
-                внутри неё. Запись <code>/24</code> означает, что первые 24 бита &mdash; это сеть,
-                оставшиеся 8 &mdash; хосты. В подсети <code>/24</code> помещается 254 устройства.
-            </p>
-        </section>
-
-        <section class="section">
-            <h2 class="section-title">Ключевые протоколы</h2>
-            <p class="section-text">
-                Протокол &mdash; это правила общения. Разные протоколы отвечают за разные задачи:
-                одни находят адреса, другие передают файлы, третьи синхронизируют время.
-            </p>
-
-            <table class="compare-table">
-                <thead>
-                    <tr>
-                        <th class="th-feature">Протокол</th>
-                        <th class="th-windows">Назначение</th>
-                        <th class="th-linux">Порт</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="td-feature">HTTP / HTTPS</td>
-                        <td>Веб-трафик</td>
-                        <td>80 / 443</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">DNS</td>
-                        <td>Преобразование имён в IP-адреса</td>
-                        <td>53</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">DHCP</td>
-                        <td>Автоматическая выдача IP-адресов</td>
-                        <td>67 / 68</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">SSH</td>
-                        <td>Безопасный удалённый доступ</td>
-                        <td>22</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">RDP</td>
-                        <td>Удалённый рабочий стол Windows</td>
-                        <td>3389</td>
-                    </tr>
-                    <tr>
-                        <td class="td-feature">SMTP / IMAP</td>
-                        <td>Отправка и получение почты</td>
-                        <td>25 / 143</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <section class="section section-alt">
-            <h2 class="section-title">Маршрутизация</h2>
-            <p class="section-text">
-                Когда пакет покидает вашу машину, он должен понять, куда идти дальше. Этим
-                занимаются маршрутизаторы &mdash; они читают таблицу маршрутов и передают пакет
-                следующему узлу, пока тот не достигнет цели.
-            </p>
-
-            <h3 class="subsection-title">Что такое шлюз по умолчанию</h3>
-            <p class="section-text">
-                Шлюз &mdash; это &laquo;дверь&raquo; из локальной сети в интернет. Обычно это адрес
-                вашего роутера. Если пакет не знает, куда идти внутри сети, он отправляется
-                на шлюз, а тот решает, что с ним делать дальше.
-            </p>
-
-            <h3 class="subsection-title">Статическая и динамическая маршрутизация</h3>
-            <ul class="skills-list">
-                <li class="skills-item">
-                    <strong>Статическая</strong> &mdash; маршруты прописаны вручную. Просто, но плохо
-                    масштабируется.
-                </li>
-                <li class="skills-item">
-                    <strong>Динамическая</strong> &mdash; маршрутизаторы обмениваются информацией
-                    автоматически. Протоколы: OSPF, BGP, RIP.
-                </li>
-                <li class="skills-item">
-                    <strong>BGP</strong> &mdash; &laquo;протокол интернета&raquo;, связывает автономные системы
-                    провайдеров по всему миру.
-                </li>
-            </ul>
-        </section>
-
-        <section class="section">
-            <h2 class="section-title">Службы сети</h2>
-            <p class="section-text">
-                В любой сети работают сервисы, о которых администратор должен помнить
-                каждый день. Они делают инфраструктуру удобной и управляемой.
-            </p>
-
-            <div class="cards">
-                <article class="card">
-                    <h3 class="card-title">DNS</h3>
-                    <p class="card-text">
-                        Превращает <code>example.com</code> в IP-адрес. Без DNS интернет
-                        пришлось бы запоминать по цифрам.
+                <section class="section section-alt" id="routing" tabindex="-1">
+                    <h2 class="section-title">Маршрутизация</h2>
+                    <p class="section-text">
+                        Когда пакет покидает вашу машину, он должен понять, куда идти дальше. Этим
+                        занимаются маршрутизаторы &mdash; они читают таблицу маршрутов и передают пакет
+                        следующему узлу, пока тот не достигнет цели.
                     </p>
-                </article>
-                <article class="card">
-                    <h3 class="card-title">DHCP</h3>
-                    <p class="card-text">
-                        Выдаёт устройствам IP-адрес, маску, шлюз и DNS автоматически.
-                        Настраивается один раз, работает для всех.
-                    </p>
-                </article>
-                <article class="card">
-                    <h3 class="card-title">NTP</h3>
-                    <p class="card-text">
-                        Синхронизирует время. Рассинхрон хотя бы в минуту ломает
-                        Kerberos, логи и сертификаты.
-                    </p>
-                </article>
-            </div>
-        </section>
 
-        <section class="section section-alt">
-            <h2 class="section-title">Диагностика сети</h2>
-            <p class="section-text">
-                Когда что-то не работает, важно быстро локализовать проблему. Вот минимум
-                команд, который должен знать каждый администратор.
-            </p>
+                    <h3 class="subsection-title">Что такое шлюз по умолчанию</h3>
+                    <p class="section-text">
+                        Шлюз &mdash; это &laquo;дверь&raquo; из локальной сети в интернет. Обычно это адрес
+                        вашего роутера. Если пакет не знает, куда идти внутри сети, он отправляется
+                        на шлюз, а тот решает, что с ним делать дальше.
+                    </p>
 
-            <pre class="code-block"><code># Проверить доступность узла
+                    <h3 class="subsection-title">Статическая и динамическая маршрутизация</h3>
+                    <ul class="skills-list">
+                        <li class="skills-item">
+                            <strong>Статическая</strong> &mdash; маршруты прописаны вручную. Просто, но плохо
+                            масштабируется.
+                        </li>
+                        <li class="skills-item">
+                            <strong>Динамическая</strong> &mdash; маршрутизаторы обмениваются информацией
+                            автоматически. Протоколы: OSPF, BGP, RIP.
+                        </li>
+                        <li class="skills-item">
+                            <strong>BGP</strong> &mdash; &laquo;протокол интернета&raquo;, связывает автономные системы
+                            провайдеров по всему миру.
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="section" id="services" tabindex="-1">
+                    <h2 class="section-title">Службы сети</h2>
+                    <p class="section-text">
+                        В любой сети работают сервисы, о которых администратор должен помнить
+                        каждый день. Они делают инфраструктуру удобной и управляемой.
+                    </p>
+
+                    <div class="cards">
+                        <article class="card">
+                            <h3 class="card-title">DNS</h3>
+                            <p class="card-text">
+                                Превращает <code>example.com</code> в IP-адрес. Без DNS интернет
+                                пришлось бы запоминать по цифрам.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3 class="card-title">DHCP</h3>
+                            <p class="card-text">
+                                Выдаёт устройствам IP-адрес, маску, шлюз и DNS автоматически.
+                                Настраивается один раз, работает для всех.
+                            </p>
+                        </article>
+                        <article class="card">
+                            <h3 class="card-title">NTP</h3>
+                            <p class="card-text">
+                                Синхронизирует время. Рассинхрон хотя бы в минуту ломает
+                                Kerberos, логи и сертификаты.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="section section-alt" id="diagnostics" tabindex="-1">
+                    <h2 class="section-title">Диагностика сети</h2>
+                    <p class="section-text">
+                        Когда что-то не работает, важно быстро локализовать проблему. Вот минимум
+                        команд, который должен знать каждый администратор.
+                    </p>
+
+                    <pre class="code-block"><code># Проверить доступность узла
 ping 8.8.8.8
 
 # Проследить маршрут до цели
@@ -358,36 +396,40 @@ ss -tuln                 # Linux
 # Проверить IP-конфигурацию
 ipconfig /all            # Windows
 ip a                     # Linux</code></pre>
-        </section>
+                </section>
 
-        <section class="section">
-            <h2 class="section-title">Практический совет</h2>
-            <p class="section-text">
-                Соберите домашнюю сеть из виртуальных машин &mdash; это лучший тренажёр.
-                Две виртуалки в VirtualBox в режиме &laquo;Внутренняя сеть&raquo; и одна с NAT &mdash;
-                и вы уже можете тренировать маршрутизацию, DNS, SSH, файрволы.
-            </p>
+                <section class="section" id="practice-tip" tabindex="-1">
+                    <h2 class="section-title">Практический совет</h2>
+                    <p class="section-text">
+                        Соберите домашнюю сеть из виртуальных машин &mdash; это лучший тренажёр.
+                        Две виртуалки в VirtualBox в режиме &laquo;Внутренняя сеть&raquo; и одна с NAT &mdash;
+                        и вы уже можете тренировать маршрутизацию, DNS, SSH, файрволы.
+                    </p>
 
-            <p class="note">
-                <ins>Совет:</ins> установите <code>Wireshark</code> и посмотрите, как выглядит
-                реальный трафик. Одно дело &mdash; читать про TCP-рукопожатие, и совсем другое &mdash;
-                видеть его пакеты вживую.
-            </p>
-        </section>
+                    <p class="note">
+                        <ins>Совет:</ins> установите <code>Wireshark</code> и посмотрите, как выглядит
+                        реальный трафик. Одно дело &mdash; читать про TCP-рукопожатие, и совсем другое &mdash;
+                        видеть его пакеты вживую.
+                    </p>
+                </section>
 
-        <section class="section section-alt">
-            <h2 class="section-title">Навигация по главам</h2>
-            <div class="chapter-nav">
-                <a class="chapter-link chapter-link-prev" href="./os.html">
-                    <span class="chapter-label">&larr; Предыдущая глава</span>
-                    <span class="chapter-title">Windows и Linux изнутри</span>
-                </a>
-                <a class="chapter-link chapter-link-next" href="./tools.html">
-                    <span class="chapter-label">Следующая глава &rarr;</span>
-                    <span class="chapter-title">Инструменты и утилиты</span>
-                </a>
-            </div>
-        </section>
+                <section class="section section-alt">
+                    <h2 class="section-title">Навигация по главам</h2>
+                    <div class="chapter-nav">
+                        <a class="chapter-link chapter-link-prev" href="/os">
+                            <span class="chapter-label">&larr; Предыдущая глава</span>
+                            <span class="chapter-title">Windows и Linux изнутри</span>
+                        </a>
+                        <a class="chapter-link chapter-link-next" href="/tools">
+                            <span class="chapter-label">Следующая глава &rarr;</span>
+                            <span class="chapter-title">Инструменты и утилиты</span>
+                        </a>
+                    </div>
+                </section>
+            </article>
+        </div>
+
+        <dialog class="toc-drawer" id="toc-drawer" aria-labelledby="toc-title"></dialog>
     </main>
 
     <footer class="site-footer" id="contacts">
@@ -402,11 +444,11 @@ ip a                     # Linux</code></pre>
             <div class="footer-column">
                 <h4 class="footer-title">Разделы</h4>
                 <ul class="footer-list">
-                    <li class="footer-item"><a class="footer-link" href="./index.html">Главная</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./os.html">ОС</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./networks.html">Сети</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./tools.html">Инструменты</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./gallery.html">Галерея</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/">Главная</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/os">ОС</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/networks">Сети</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/tools">Инструменты</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/gallery">Галерея</a></li>
                 </ul>
             </div>
             <div class="footer-column">
@@ -420,6 +462,9 @@ ip a                     # Linux</code></pre>
             </div>
         </div>
     </footer>
+
+    <script src="/js/toc.js" defer></script>
+    <script src="/js/animations.js" defer></script>
 </body>
 
 </html>

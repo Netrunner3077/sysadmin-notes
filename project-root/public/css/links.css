@@ -16,12 +16,18 @@
     text-decoration: underline;
 }
 
-.compare-table {
-    width: 100%;
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
     margin-bottom: 35px;
     border-radius: var(--radius-sm);
-    overflow: hidden;
     box-shadow: var(--shadow-sm);
+}
+
+.compare-table {
+    width: 100%;
+    min-width: 25rem;
+    overflow-wrap: anywhere;
 }
 
 .compare-table th {

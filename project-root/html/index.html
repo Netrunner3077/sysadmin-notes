@@ -4,44 +4,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="/css/main.css">
+    <script src="/js/navigation.js" defer></script>
     <title>SysAdmin Notes &mdash; главная</title>
 </head>
 
 <body>
     <header class="site-header">
         <div class="container">
-            <div class="logo">
+            <a class="logo" href="/">
                 <span class="logo-mark">SA</span>
                 <span class="logo-text">SysAdmin Notes</span>
-            </div>
+            </a>
 
-            <input type="checkbox" id="menu-toggle" class="menu-toggle" hidden>
-            <label for="menu-toggle" class="burger" aria-label="Открыть меню">
+            <button class="burger" type="button" aria-label="Меню" aria-controls="main-nav" aria-expanded="false" hidden>
                 <span></span><span></span><span></span>
-            </label>
+            </button>
 
-            <nav class="main-nav">
+            <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
                 <ul class="nav-list">
-                    <li class="nav-item"><a class="nav-link" href="./index.html">Главная</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./intro.html">Введение</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./os.html">ОС</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./networks.html">Сети</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./tools.html">Инструменты</a></li>
-                    <li class="nav-item"><a class="nav-link" href="./security.html">Безопасность</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/intro">Введение</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/os">ОС</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/networks">Сети</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tools">Инструменты</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/security">Безопасность</a></li>
                     <li class="nav-item nav-item-dropdown">
-                        <a class="nav-link nav-link-dropdown" href="#more" aria-haspopup="true" aria-expanded="false">
-                            Ещё <span class="dropdown-arrow">&dtrif;</span>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-link" href="./backup.html">Резервное копирование</a></li>
-                            <li><a class="dropdown-link" href="./virtualization.html">Виртуализация</a></li>
-                            <li><a class="dropdown-link" href="./automation.html">Автоматизация</a></li>
-                            <li><a class="dropdown-link" href="./resources.html">Ресурсы</a></li>
-                            <li><a class="dropdown-link" href="./gallery.html">Галерея</a></li>
+                        <button class="nav-link nav-link-dropdown" type="button" aria-controls="more-links"
+                            aria-expanded="false" hidden>
+                            Ещё <span class="dropdown-arrow" aria-hidden="true">&dtrif;</span>
+                        </button>
+                        <ul class="dropdown-menu" id="more-links">
+                            <li><a class="dropdown-link" href="/backup">Резервное копирование</a></li>
+                            <li><a class="dropdown-link" href="/virtualization">Виртуализация</a></li>
+                            <li><a class="dropdown-link" href="/automation">Автоматизация</a></li>
+                            <li><a class="dropdown-link" href="/resources">Ресурсы</a></li>
+                            <li><a class="dropdown-link" href="/gallery">Галерея</a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a class="nav-link" href="./auth.html">Вход</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/auth">Вход</a></li>
                 </ul>
             </nav>
         </div>
@@ -55,7 +56,7 @@
                 от знакомства с профессией до автоматизации и CI/CD.
                 Девять глав, практические примеры, реальные инструменты.
             </p>
-            <a class="btn btn-primary" href="./intro.html">Начать курс</a>
+            <a class="btn btn-primary" href="/intro">Начать курс</a>
         </section>
 
         <section class="section">
@@ -85,7 +86,7 @@
                         Кто такой системный администратор, чем занимается, какие навыки
                         нужны для старта. Ключевые обязанности и первые шаги в профессии.
                     </p>
-                    <a class="doc-link" href="./intro.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/intro">Читать главу &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -94,12 +95,12 @@
                         Архитектура ОС, ядро, драйверы, оболочки. Файловые системы и их
                         сравнение. Иерархия каталогов. Пакетные менеджеры.
                     </p>
-                    <a class="doc-link" href="./os.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/os">Читать главу &rarr;</a>
                 </article>
             </div>
         </section>
 
-        <section class="section">
+        <section class="section" id="part-2">
             <h2 class="section-title">Часть II. Инфраструктура</h2>
 
             <div class="cards">
@@ -109,7 +110,7 @@
                         Модель OSI и стек TCP/IP. IP-адресация, маски, CIDR. Ключевые
                         протоколы и порты. Маршрутизация и сетевые службы.
                     </p>
-                    <a class="doc-link" href="./networks.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/networks">Читать главу &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -118,7 +119,7 @@
                         Диагностика сети, мониторинг системы, работа с файлами.
                         Что важно освоить в первую очередь каждому администратору.
                     </p>
-                    <a class="doc-link" href="./tools.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/tools">Читать главу &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -127,7 +128,7 @@
                         Модель угроз и типы атак. Файрволы, аутентификация, шифрование.
                         Аудит, логирование, базовая защита сервера.
                     </p>
-                    <a class="doc-link" href="./security.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/security">Читать главу &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -136,12 +137,12 @@
                         Правило 3-2-1 и его современное расширение. Виды бэкапов,
                         RPO и RTO, инструменты для Windows и Linux.
                     </p>
-                    <a class="doc-link" href="./backup.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/backup">Читать главу &rarr;</a>
                 </article>
             </div>
         </section>
 
-        <section class="section section-alt" id="part-2">
+        <section class="section section-alt" id="part-3">
             <h2 class="section-title">Часть III. Продвинутые темы</h2>
 
             <div class="cards">
@@ -151,7 +152,7 @@
                         Гипервизоры Type 1 и Type 2. VM против контейнера. Docker,
                         Docker Compose, Kubernetes и когда K8s не нужен.
                     </p>
-                    <a class="doc-link" href="./virtualization.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/virtualization">Читать главу &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -160,7 +161,7 @@
                         Bash и PowerShell. Планировщики cron и Task Scheduler.
                         Ansible, CI/CD, лучшие практики автоматизации.
                     </p>
-                    <a class="doc-link" href="./automation.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/automation">Читать главу &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -169,7 +170,7 @@
                         Книги, курсы, документация и сообщества. Практические площадки
                         и сертификации. Словарь терминов.
                     </p>
-                    <a class="doc-link" href="./resources.html">Читать главу &rarr;</a>
+                    <a class="doc-link" href="/resources">Читать главу &rarr;</a>
                 </article>
             </div>
         </section>
@@ -184,7 +185,7 @@
                         Серверные стойки, схемы топологий, интерфейсы &mdash; визуальный
                         взгляд на инфраструктуру.
                     </p>
-                    <a class="doc-link" href="./gallery.html">Смотреть &rarr;</a>
+                    <a class="doc-link" href="/gallery">Смотреть &rarr;</a>
                 </article>
 
                 <article class="card">
@@ -193,12 +194,12 @@
                         Регистрация и вход. Сохранение прогресса и получение
                         новых материалов по мере публикации.
                     </p>
-                    <a class="doc-link" href="./auth.html">Войти &rarr;</a>
+                    <a class="doc-link" href="/auth">Войти &rarr;</a>
                 </article>
             </div>
         </section>
 
-        <section class="section section-alt" id="part-3">
+        <section class="section section-alt">
             <h2 class="section-title">С чего начать</h2>
             <p class="section-text">
                 Если вы впервые на этом сайте &mdash; откройте первую главу и двигайтесь
@@ -207,11 +208,11 @@
             </p>
 
             <div class="chapter-nav">
-                <a class="chapter-link chapter-link-prev" href="./gallery.html">
+                <a class="chapter-link chapter-link-prev" href="/gallery">
                     <span class="chapter-label">&larr; Заглянуть в галерею</span>
                     <span class="chapter-title">Как выглядит инфраструктура</span>
                 </a>
-                <a class="chapter-link chapter-link-next" href="./intro.html">
+                <a class="chapter-link chapter-link-next" href="/intro">
                     <span class="chapter-label">Начать курс &rarr;</span>
                     <span class="chapter-title">Глава 1. Введение</span>
                 </a>
@@ -231,11 +232,11 @@
             <div class="footer-column">
                 <h4 class="footer-title">Разделы</h4>
                 <ul class="footer-list">
-                    <li class="footer-item"><a class="footer-link" href="./intro.html">Введение</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./networks.html">Сети</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./security.html">Безопасность</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./automation.html">Автоматизация</a></li>
-                    <li class="footer-item"><a class="footer-link" href="./resources.html">Ресурсы</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/intro">Введение</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/networks">Сети</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/security">Безопасность</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/automation">Автоматизация</a></li>
+                    <li class="footer-item"><a class="footer-link" href="/resources">Ресурсы</a></li>
                 </ul>
             </div>
             <div class="footer-column">
@@ -249,6 +250,8 @@
             </div>
         </div>
     </footer>
+
+    <script src="/js/animations.js" defer></script>
 </body>
 
 </html>

@@ -5,8 +5,11 @@
     --color-accent-focus: rgba(249, 115, 22, 0.15);
     --color-accent-shadow: rgba(249, 115, 22, 0.4);
     --color-accent-shadow-hover: rgba(249, 115, 22, 0.5);
-    --color-blue: #0284c7;
-    --color-blue-hover: #0369a1;
+    --color-blue: #0369a1;
+    --color-blue-hover: #075985;
+    --color-text-on-accent: #0f172a;
+    --color-accent-text: #9a3412;
+    --color-focus-ring: #c2410c;
 
     /* --- Фоны --- */
     --color-bg-body: #f1f5f9;
@@ -44,7 +47,7 @@
     --color-note-text: #1e40af;
 
     /* --- Формы --- */
-    --color-input-placeholder: #94a3b8;
+    --color-input-placeholder: var(--color-text-muted);
     --color-error: #ef4444;
     --color-error-bg: #fef2f2;
     --color-error-text: #dc2626;
@@ -65,7 +68,7 @@
     --color-dropdown-border: #334155;
     --color-dropdown-hover: rgba(255, 255, 255, 0.05);
     --color-selection-bg: var(--color-accent);
-    --color-selection-text: #ffffff;
+    --color-selection-text: var(--color-text-on-accent);
 
     /* --- Шрифты --- */
     --font-main: 'Inter', system-ui, -apple-system, sans-serif;
@@ -87,10 +90,9 @@
         /* --- Основные --- */
         --color-blue: #38bdf8;
         --color-blue-hover: #7dd3fc;
-        --color-bg-dark: #0b1220;
-        --color-bg-dark-alt: #111a2e;
-        --color-text-heading: #e2e8f0;
         --color-accent-focus: rgba(249, 115, 22, 0.25);
+        --color-accent-text: var(--color-accent);
+        --color-focus-ring: var(--color-accent);
 
         /* --- Фоны --- */
         --color-bg-body: #0b1220;
@@ -130,7 +132,6 @@
         --color-note-text: #93c5fd;
 
         /* --- Формы --- */
-        --color-input-placeholder: #64748b;
         --color-error: #f87171;
         --color-error-bg: #2a1518;
         --color-error-text: #fca5a5;

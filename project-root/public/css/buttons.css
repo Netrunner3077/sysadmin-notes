@@ -9,7 +9,7 @@
 
 .btn-primary {
     background-color: var(--color-accent);
-    color: var(--color-text-on-dark);
+    color: var(--color-text-on-accent);
     padding: 14px 32px;
     font-size: 16px;
     box-shadow: 0 4px 14px var(--color-accent-shadow);
