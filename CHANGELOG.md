@@ -30,8 +30,6 @@
   страниц сохранены. Исходная вёрстка в `project-root/html/` сохранена
   для сверки и исключена из сборки Docker.
 
-## [0.3.0] - 2026-11-19
-
 ### PHP-12: «Чистые» URL и маршрутизация
 
 - Папки `css/`, `js/` и `img/` перенесены в `project-root/public/`.
@@ -190,6 +188,5 @@
 - `.gitignore` — исключения для системы контроля версий
 
 [Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/compare/0.3.0...HEAD
-[0.3.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.3.0
 [0.2.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.2.0
 [0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.1.0
