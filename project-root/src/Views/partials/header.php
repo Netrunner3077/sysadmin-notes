@@ -31,6 +31,7 @@
                     </ul>
                 </li>
                 <li class="nav-item"><a class="nav-link" href="/auth">Вход</a></li>
+                <li class="nav-item"><a class="nav-link" href="/settings">Настройки</a></li>
             </ul>
         </nav>
     </div>

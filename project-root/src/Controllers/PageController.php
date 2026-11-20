@@ -282,6 +282,14 @@ final class PageController
         ]);
     }
 
+    public function settings(): void
+    {
+        View::render('settings', [
+            'title' => 'Настройки — SysAdmin Notes',
+            'footerLinks' => self::HOME_FOOTER_LINKS,
+        ]);
+    }
+
     public function notFound(): void
     {
         View::render('404', [

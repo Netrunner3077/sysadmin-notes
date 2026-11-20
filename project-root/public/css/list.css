@@ -36,7 +36,8 @@
 }
 
 .osi-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 14px;
     padding: 12px 18px;
@@ -49,14 +50,24 @@
 .osi-num {
     background-color: var(--color-bg-dark);
     color: var(--color-text-on-dark);
-    width: 28px;
-    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 4px 7px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
     font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .osi-item {
+        gap: 8px;
+        padding-inline: 10px;
+    }
 }
 
 .backup-list {

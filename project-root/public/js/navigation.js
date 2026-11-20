@@ -7,7 +7,12 @@
     const moreButton = navigation.querySelector(".nav-link-dropdown");
     const moreLinks = navigation.querySelector("#more-links");
     const moreItem = moreButton.closest(".nav-item-dropdown");
-    const mobileLayout = window.matchMedia("(max-width: 900px)");
+    const mobileLayout = window.matchMedia("(max-width: 1024px)");
+
+    function updateHeaderHeight() {
+        const height = Math.ceil(header.getBoundingClientRect().height);
+        document.documentElement.style.setProperty("--site-header-height", height + "px");
+    }
 
     function setExpanded(button, panel, expanded) {
         button.setAttribute("aria-expanded", String(expanded));
@@ -83,4 +88,8 @@
     header.classList.add("nav-enhanced");
     moreButton.hidden = false;
     syncLayout();
+    updateHeaderHeight();
+    if ("ResizeObserver" in window) {
+        new ResizeObserver(updateHeaderHeight).observe(header);
+    }
 })();

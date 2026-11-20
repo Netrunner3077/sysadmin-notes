@@ -39,6 +39,7 @@ foreach ($pages as $path => $handler) {
     $router->get($path, $handler);
     $router->redirect(($path === '/' ? '/index' : $path) . '.html', $path);
 }
+$router->get('/settings', $controller->settings(...));
 
 header('Content-Type: text/html; charset=UTF-8');
 $headRequest = $method === 'HEAD';

@@ -12,9 +12,9 @@
 .toc {
     flex: 0 0 240px;
     position: sticky;
-    top: 90px;
-    max-height: calc(100vh - 110px);
-    max-height: calc(100dvh - 110px);
+    top: calc(var(--site-header-height, 0px) + 14px);
+    max-height: calc(100vh - var(--site-header-height, 0px) - 34px);
+    max-height: calc(100dvh - var(--site-header-height, 0px) - 34px);
     overflow-y: auto;
     padding: 20px 16px;
     background-color: var(--color-bg-surface);

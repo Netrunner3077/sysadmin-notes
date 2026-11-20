@@ -5,10 +5,6 @@
 }
 
 @media (max-width: 900px) {
-    .cards {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .gallery {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -28,10 +24,6 @@
 
     .section {
         padding: 30px 20px;
-    }
-
-    .cards {
-        grid-template-columns: 1fr;
     }
 
     .backup-list {

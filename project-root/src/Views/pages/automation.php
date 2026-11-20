@@ -297,8 +297,10 @@ schtasks /delete /tn "DailyBackup" /f</code></pre>
                     целевые машины</li>
                 <li class="osi-item"><span class="osi-num">2</span> Конфигурации описываются в YAML &mdash; читаемо и
                     понятно</li>
-                <li class="osi-item"><span class="osi-num">3</span> <em>Идемпотентность</em> &mdash; повторный запуск не
-                    ломает систему</li>
+                <li class="osi-item">
+                    <span class="osi-num">3</span>
+                    <span><em>Идемпотентность</em> &mdash; повторный запуск не ломает систему</span>
+                </li>
                 <li class="osi-item"><span class="osi-num">4</span> Есть готовые модули почти под любую задачу</li>
                 <li class="osi-item"><span class="osi-num">5</span> Не требует центрального агента &mdash; работает
                     &laquo;из
