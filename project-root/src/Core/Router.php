@@ -8,24 +8,37 @@ use Closure;
 
 final class Router
 {
-    /** @var array<string, Closure|string> */
+    /** @var array<string, array<string, Closure|string>> */
     private array $routes = [];
 
     public function get(string $path, callable $handler): void
     {
-        $this->routes[$path] = Closure::fromCallable($handler);
+        $this->add('GET', $path, $handler);
+    }
+
+    public function post(string $path, callable $handler): void
+    {
+        $this->add('POST', $path, $handler);
+    }
+
+    public function add(string $method, string $path, callable $handler): void
+    {
+        $this->routes[$method][$path] = Closure::fromCallable($handler);
     }
 
     public function redirect(string $from, string $to): void
     {
-        $this->routes[$from] = $to;
+        $this->routes['GET'][$from] = $to;
     }
 
     public function dispatch(string $uri, string $method, callable $notFound): void
     {
         [$requestPath, $query] = explode('?', $uri, 2) + [1 => ''];
         $path = rtrim($requestPath, '/') ?: '/';
-        $route = $this->routes[$path] ?? null;
+        $route = $this->routes[$method][$path] ?? null;
+        if ($method === 'HEAD' && $route === null) {
+            $route = $this->routes['GET'][$path] ?? null;
+        }
 
         if ($route === null) {
             http_response_code(404);
@@ -33,15 +46,8 @@ final class Router
             return;
         }
 
-        if ($method !== 'GET' && $method !== 'HEAD') {
-            http_response_code(405);
-            header('Allow: GET, HEAD');
-            header('Content-Type: text/plain; charset=UTF-8');
-            echo 'Метод запроса не поддерживается.';
-            return;
-        }
-
-        if (is_string($route) || $path !== $requestPath) {
+        $canonicalRedirect = ($method === 'GET' || $method === 'HEAD') && $path !== $requestPath;
+        if (is_string($route) || $canonicalRedirect) {
             $destination = is_string($route) ? $route : $path;
             if ($query !== '' && strpbrk($query, "\r\n") === false) {
                 $destination .= '?' . $query;

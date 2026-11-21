@@ -2,8 +2,14 @@
 
 declare(strict_types=1);
 
-use App\Controllers\PageController;
+use App\Controllers\AuthController;
+use App\Controllers\ChapterController;
+use App\Controllers\ErrorController;
+use App\Controllers\GalleryController;
+use App\Controllers\HomeController;
+use App\Controllers\SettingsController;
 use App\Core\Router;
+use App\Models\Chapter;
 
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -19,34 +25,29 @@ if (PHP_SAPI === 'cli-server') {
 require dirname(__DIR__) . '/src/autoload.php';
 
 $router = new Router();
-$controller = new PageController();
-$pages = [
-    '/' => $controller->home(...),
-    '/intro' => $controller->intro(...),
-    '/os' => $controller->os(...),
-    '/networks' => $controller->networks(...),
-    '/tools' => $controller->tools(...),
-    '/security' => $controller->security(...),
-    '/backup' => $controller->backup(...),
-    '/virtualization' => $controller->virtualization(...),
-    '/automation' => $controller->automation(...),
-    '/resources' => $controller->resources(...),
-    '/gallery' => $controller->gallery(...),
-    '/auth' => $controller->auth(...),
-];
+$chapterController = new ChapterController();
 
-foreach ($pages as $path => $handler) {
-    $router->get($path, $handler);
-    $router->redirect(($path === '/' ? '/index' : $path) . '.html', $path);
+$router->get('/', (new HomeController())->index(...));
+$router->get('/gallery', (new GalleryController())->index(...));
+$router->get('/auth', (new AuthController())->index(...));
+$router->get('/settings', (new SettingsController())->index(...));
+
+$router->redirect('/index.html', '/');
+$router->redirect('/gallery.html', '/gallery');
+$router->redirect('/auth.html', '/auth');
+
+foreach (Chapter::keys() as $key) {
+    $path = '/' . $key;
+    $router->get($path, static fn () => $chapterController->show($key));
+    $router->redirect($path . '.html', $path);
 }
-$router->get('/settings', $controller->settings(...));
 
 header('Content-Type: text/html; charset=UTF-8');
 $headRequest = $method === 'HEAD';
 if ($headRequest) ob_start();
 
 try {
-    $router->dispatch($uri, $method, $controller->notFound(...));
+    $router->dispatch($uri, $method, (new ErrorController())->notFound(...));
 } finally {
     if ($headRequest) ob_end_clean();
 }
