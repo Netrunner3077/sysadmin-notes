@@ -1,0 +1,21 @@
+@keyframes section-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .js-animate :is(.hero, .section):not(.is-visible, :focus-within, :target) {
+        opacity: 0;
+    }
+
+    .js-animate :is(.hero, .section).is-entering {
+        animation: section-fade-in-up 0.6s ease-out both;
+    }
+}
