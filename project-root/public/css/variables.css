@@ -1,0 +1,88 @@
+:root {
+    color-scheme: light;
+
+    /* --- Базовые цвета интерфейса --- */
+    --color-accent: #f97316;
+    --color-accent-hover: #ea580c;
+    --color-accent-focus: rgba(249, 115, 22, 0.15);
+    --color-accent-shadow: rgba(249, 115, 22, 0.4);
+    --color-accent-shadow-hover: rgba(249, 115, 22, 0.5);
+    --color-blue: #0369a1;
+    --color-blue-hover: #075985;
+    --color-text-on-accent: #0f172a;
+    --color-accent-text: #9a3412;
+    --color-focus-ring: #c2410c;
+
+    /* --- Фоны --- */
+    --color-bg-body: #f1f5f9;
+    --color-bg-light: #ffffff;
+    --color-bg-surface: #ffffff;
+    --color-bg-surface-alt: #f8fafc;
+    --color-bg-row-hover: #f1f5f9;
+    --color-bg-alt: #e2e8f0;
+    --color-bg-dark: #0f172a;
+    --color-bg-dark-alt: #1e293b;
+
+    /* --- Текст --- */
+    --color-text-main: #334155;
+    --color-text-muted: #526174;
+    --color-text-heading: #0f172a;
+    --color-text-on-dark: #ffffff;
+    --color-text-muted-on-dark: #94a3b8;
+
+    /* --- Границы --- */
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+
+    /* --- Компоненты: код, цитата, заметка --- */
+    --color-code-inline-bg: #e2e8f0;
+    --color-code-inline-text: var(--color-text-heading);
+    --color-code-block-bg: var(--color-bg-dark);
+    --color-code-block-text: #e2e8f0;
+    --color-scrollbar: #475569;
+
+    --color-quote-bg: #fff7ed;
+    --color-quote-text: #9a3412;
+
+    --color-note-bg: #eff6ff;
+    --color-note-border: #bfdbfe;
+    --color-note-text: #1e40af;
+
+    /* --- Формы --- */
+    --color-input-placeholder: var(--color-text-muted);
+    --color-error: #ef4444;
+    --color-error-bg: #fef2f2;
+    --color-error-text: #dc2626;
+    --color-success: #22c55e;
+
+    /* --- Бейджи, выделения --- */
+    --color-badge-bg: #e0f2fe;
+    --color-badge-text: var(--color-blue);
+
+    /* --- Футер --- */
+    --color-footer-text: #94a3b8;
+    --color-footer-border: #334155;
+    --color-footer-border-strong: #1e293b;
+
+    /* --- Прочее --- */
+    --color-burger-hover: rgba(255, 255, 255, 0.08);
+    --color-nav-link: #cbd5e1;
+    --color-dropdown-border: #334155;
+    --color-dropdown-hover: rgba(255, 255, 255, 0.05);
+    --color-selection-bg: var(--color-accent);
+    --color-selection-text: var(--color-text-on-accent);
+
+    /* --- Шрифты --- */
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-code: 'Fira Code', monospace;
+
+    /* --- Скругления --- */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    /* --- Тени --- */
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+}

@@ -1,0 +1,59 @@
+.links-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.doc-link {
+    color: var(--color-blue);
+    font-weight: 500;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+.doc-link:hover {
+    color: var(--color-blue-hover);
+    text-decoration: underline;
+}
+
+.table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 35px;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+.compare-table {
+    width: 100%;
+    min-width: 25rem;
+    overflow-wrap: anywhere;
+}
+
+.compare-table th {
+    background-color: var(--color-bg-dark);
+    color: var(--color-text-on-dark);
+    font-weight: 600;
+    padding: 14px 18px;
+    text-align: left;
+}
+
+.compare-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-bg-surface);
+}
+
+.compare-table tbody tr:nth-child(even) td {
+    background-color: var(--color-bg-surface-alt);
+}
+
+.compare-table tbody tr:hover td {
+    background-color: var(--color-bg-row-hover);
+}
+
+.th-feature,
+.td-feature {
+    font-weight: 600;
+    color: var(--color-text-heading);
+}
