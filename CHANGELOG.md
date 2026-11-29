@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Цветовая тема и адаптивность
 
 - Добавлена страница `/settings` со ссылкой в основной навигации.
@@ -190,5 +192,6 @@
 - `.gitignore` — исключения для системы контроля версий
 
 [Unreleased]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/compare/0.3.0...HEAD
+[0.3.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.3.0
 [0.2.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.2.0
 [0.1.0]: https://gitlab.backend-alliance.tech/php/php-junior-4/-/releases/0.1.0
