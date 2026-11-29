@@ -15,9 +15,12 @@ docker-compose.yml
 Makefile
 .dockerignore
 
+# Архив исходной HTML-вёрстки
+project-root/html/
+
 # Окружение и секреты
-.env
-.env.*
+**/.env
+**/.env.*
 
 # Логи и временные
 *.log
