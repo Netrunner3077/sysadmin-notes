@@ -54,6 +54,12 @@ final class Page
             'footerLinks' => self::HOME_FOOTER_LINKS,
         ],
 
+        'pdo' => [
+            'title' => 'PDO и MySQL — SysAdmin Notes',
+            'breadcrumbs' => [self::HOME_LINK, ['label' => 'PDO']],
+            'footerLinks' => self::HOME_FOOTER_LINKS,
+        ],
+
         '404' => [
             'title' => 'Страница не найдена — SysAdmin Notes',
             'footerLinks' => self::HOME_FOOTER_LINKS,

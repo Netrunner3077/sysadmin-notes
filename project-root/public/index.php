@@ -7,6 +7,7 @@ use App\Controllers\ChapterController;
 use App\Controllers\ErrorController;
 use App\Controllers\GalleryController;
 use App\Controllers\HomeController;
+use App\Controllers\PdoController;
 use App\Controllers\SettingsController;
 use App\Core\Router;
 use App\Models\Chapter;
@@ -31,10 +32,12 @@ $router->get('/', (new HomeController())->index(...));
 $router->get('/gallery', (new GalleryController())->index(...));
 $router->get('/auth', (new AuthController())->index(...));
 $router->get('/settings', (new SettingsController())->index(...));
+$router->get('/pdo', (new PdoController())->index(...));
 
 $router->redirect('/index.html', '/');
 $router->redirect('/gallery.html', '/gallery');
 $router->redirect('/auth.html', '/auth');
+$router->redirect('/pdo.html', '/pdo');
 
 foreach (Chapter::keys() as $key) {
     $path = '/' . $key;

@@ -9,4 +9,9 @@
             <option value="dark">Тёмная</option>
         </select>
     </div>
+
+    <h2 class="subsection-title">Для разработчика</h2>
+    <p class="section-text">
+        <a class="doc-link" href="/pdo">Проверить PDO и данные базы</a>
+    </p>
 </section>
