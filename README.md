@@ -322,10 +322,14 @@ project-root/
         ├── partials/           Шапка, подвал, хлебные крошки, оглавление
         └── pages/              Шаблоны 13 страниц и страницы ошибки 404
 
-docker/                         Docker-образы и init-скрипты
-├── mysql/init/01_schema.sql    Начальная схема базы данных
+database/                       SQL-скрипты
+├── ddl.sql                     Структура базы данных
+└── seed.sql                    Демонстрационные данные
+
+docker/                         Docker-образы
 ├── nginx/                      Образ Nginx
 └── php/                        Образ PHP-FPM
+
 docker-compose.yml              Nginx + PHP-FPM + MySQL
 .env.example                    Шаблон переменных окружения
 ```
@@ -420,15 +424,26 @@ php -S 127.0.0.1:8000 -t project-root/public project-root/public/index.php
 MySQL доступен только на локальном интерфейсе хоста:
 `127.0.0.1:${DB_HOST_PORT}` (по умолчанию `3306`). PHP подключается к БД
 по внутреннему имени сервиса `db`. При первом запуске контейнер выполняет
-`docker/mysql/init/01_schema.sql` и создаёт таблицы. Скрипт не запускается
-повторно, пока существует volume `db_data`; команда `docker compose down -v`
-удаляет этот volume вместе со всеми данными. Описание таблиц и связей —
-в [`docs/DATABASE.md`](docs/DATABASE.md).
+`database/ddl.sql` (структура) и `database/seed.sql` (демонстрационные
+данные). Скрипты не запускаются повторно, пока существует volume `db_data`;
+команда `docker compose down -v` удаляет этот volume вместе со всеми
+данными. Описание таблиц — в [`docs/DATABASE.md`](docs/DATABASE.md),
+ER-диаграмма — в [`docs/ERD.md`](docs/ERD.md).
 
 Пароли из `.env` применяются только при первом создании volume. Если
 изменить их позже, MySQL продолжит использовать старые: для локальной
 разработки проще пересоздать volume, а на реальных данных пароль меняют
 SQL-командой `ALTER USER`.
+
+Демонстрационные аккаунты из `database/seed.sql`:
+
+| Роль           | Email                   | Пароль      |
+| -------------- | ----------------------- | ----------- |
+| Администратор  | `admin@example.com`     | `Admin123!` |
+| Модератор      | `moderator@example.com` | `Moder123!` |
+| Пользователь   | `user@example.com`      | `User1234!` |
+
+Это локальные пароли для разработки. Не используйте их в production.
 
 Проверить подключение из PHP:
 
@@ -447,6 +462,8 @@ make shell-db
 ```bash
 mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SHOW TABLES;"
 ```
+
+Пересоздать базу с нуля (удаляет данные) можно командой `make db-reset`.
 
 ### Маршруты
 

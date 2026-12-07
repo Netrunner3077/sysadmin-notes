@@ -21,3 +21,8 @@ composer.lock
 # Секреты
 .env
 .env.local
+
+# AI Контекст & Сессионные заметки
+AGENTS.md
+docs/SESSION_NOTES.md
+docs/BRANCHES.md

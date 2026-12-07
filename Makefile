@@ -1,4 +1,4 @@
-.PHONY: help up down build restart logs ps shell-php shell-nginx shell-db db-logs clean
+.PHONY: help up down build restart logs ps shell-php shell-nginx shell-db db-logs db-reset clean
 
 help:
 	@echo "Доступные команды:"
@@ -12,6 +12,7 @@ help:
 	@echo "  make shell-nginx - войти в контейнер Nginx"
 	@echo "  make shell-db    - войти в контейнер MySQL"
 	@echo "  make db-logs     - показать логи MySQL"
+	@echo "  make db-reset    - пересоздать БД с нуля (удаляет данные)"
 	@echo "  make clean       - остановить всё и удалить volume"
 
 up:
@@ -43,6 +44,10 @@ shell-db:
 
 db-logs:
 	docker compose logs -f db
+
+db-reset:
+	docker compose down -v
+	docker compose up -d --build
 
 clean:
 	docker compose down -v

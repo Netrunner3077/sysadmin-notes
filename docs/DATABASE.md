@@ -1,15 +1,16 @@
 # Схема базы данных
 
-Документ фиксирует начальную схему MySQL для проекта **SysAdmin Notes**
-(задача PHP-17). На этом этапе приложение ещё не читает данные из БД:
-контент глав по-прежнему лежит в `src/Models/Chapter.php` и шаблонах.
-Схема подготовлена как фундамент для следующих задач (авторизация,
-прогресс, форум, админка).
+Документ фиксирует схему MySQL для проекта **SysAdmin Notes**
+(задачи PHP-17 и PHP-19). На этом этапе приложение ещё не читает данные
+из БД: контент глав по-прежнему лежит в `src/Models/Chapter.php`
+и шаблонах. Схема подготовлена как фундамент для следующих задач
+(авторизация, прогресс, форум, админка).
 
-DDL-скрипт: [`docker/mysql/init/01_schema.sql`](../docker/mysql/init/01_schema.sql).
-Он предназначен для автоматического выполнения при первом создании
-контейнера `db` (Docker-интеграция — задача PHP-18). Повторно скрипт
-не запускается, пока существует named volume `db_data`.
+DDL-скрипт: [`database/ddl.sql`](../database/ddl.sql).
+Демонстрационные данные: [`database/seed.sql`](../database/seed.sql).
+Docker монтирует их в `/docker-entrypoint-initdb.d` как `01_ddl.sql`
+и `02_seed.sql`. Повторно скрипты не выполняются, пока существует
+named volume `db_data`.
 
 ## Принятые соглашения
 
@@ -25,32 +26,10 @@ DDL-скрипт: [`docker/mysql/init/01_schema.sql`](../docker/mysql/init/01_sc
 - При удалении пользователя его контент не удаляется: `user_id` становится
   `NULL` (`ON DELETE SET NULL`). Прогресс и реакции удаляются каскадно.
 
-## Связи между таблицами
+## ER-диаграмма
 
-```mermaid
-erDiagram
-    USERS ||--o{ USER_PROGRESS : "проходит"
-    CHAPTERS ||--o{ USER_PROGRESS : "отмечается"
-    USERS ||--o{ THREADS : "создаёт"
-    BOARDS ||--o{ THREADS : "содержит"
-    THREADS ||--o{ POSTS : "содержит"
-    USERS ||--o{ POSTS : "пишет"
-    POSTS ||--o{ COMMENTS : "обсуждается"
-    COMMENTS ||--o{ COMMENTS : "ответ"
-    USERS ||--o{ COMMENTS : "пишет"
-    USERS ||--o{ REACTIONS : "ставит"
-    POSTS ||..o{ REACTIONS : "получает"
-    COMMENTS ||..o{ REACTIONS : "получает"
-    USERS ||--o{ ATTACHMENTS : "загружает"
-    POSTS ||..o{ ATTACHMENTS : "имеет"
-    COMMENTS ||..o{ ATTACHMENTS : "имеет"
-    USERS ||--o{ REPORTS : "подаёт"
-    USERS ||--o{ REPORTS : "рассматривает"
-```
-
-Пунктирные связи — полиморфные (`target_type` + `target_id`). Для них
-нельзя создать обычный `FOREIGN KEY`: целостность обеспечивает код
-приложения.
+Визуальная модель со всеми таблицами, ключевыми полями, кардинальностями
+и анализом предметной области вынесена в [`docs/ERD.md`](ERD.md).
 
 ## Таблицы
 
@@ -218,6 +197,19 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 | `created_at`  | `DATETIME`                               | Когда подана                     |
 | `updated_at`  | `DATETIME`                               | Дата последнего изменения        |
 
+## Демонстрационные данные
+
+`database/seed.sql` наполняет базу данными для локальной проверки:
+
+- 3 пользователя: `admin@example.com` / `Admin123!`,
+  `moderator@example.com` / `Moder123!`, `user@example.com` / `User1234!`;
+- 9 глав курса;
+- 4 раздела форума, 3 темы, 6 сообщений, 5 комментариев;
+- 5 реакций и 1 открытая жалоба.
+
+Вложения не добавляются: для них нужны реальные файлы в storage.
+Пароли демонстрационные и не должны использоваться в production.
+
 ## Что появится позже
 
 Схема намеренно не включает таблицы, которые относятся к будущим задачам:
@@ -225,10 +217,7 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 полнотекстовые индексы для поиска по форуму. Их лучше добавлять отдельными
 миграциями, когда появится соответствующий функционал.
 
-## Как проверить схему
-
-Команды ниже заработают после задачи PHP-18, когда сервис `db` появится
-в `docker-compose.yml`.
+## Как проверить схему и данные
 
 Подключение из PHP:
 
@@ -242,9 +231,27 @@ docker compose exec php php bin/check-db.php
 mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SHOW TABLES;"
 ```
 
-Изменить схему в разработке можно двумя способами:
+Проверить количество строк в основных таблицах:
 
-1. Для чистой локальной БД — удалить volume и запустить контейнеры заново:
-   `docker compose down -v`, затем `docker compose up -d --build`.
-2. Для БД с данными — применять SQL вручную или через миграции
-   (появятся в следующих задачах). `down -v` уничтожает все данные.
+```bash
+mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "
+SELECT 'users' AS table_name, COUNT(*) AS rows_count FROM users
+UNION ALL SELECT 'chapters', COUNT(*) FROM chapters
+UNION ALL SELECT 'threads', COUNT(*) FROM threads
+UNION ALL SELECT 'posts', COUNT(*) FROM posts
+UNION ALL SELECT 'comments', COUNT(*) FROM comments;"
+```
+
+Пересоздать локальную БД с нуля (удаляет все данные):
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+Или одной командой: `make db-reset`.
+
+Скрипты также можно применить вручную к пустой базе:
+`database/ddl.sql` — структура, затем `database/seed.sql` — данные.
+Для БД с данными используйте миграции (появятся в следующих задачах):
+`down -v` уничтожает всё содержимое volume.
