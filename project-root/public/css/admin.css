@@ -1,0 +1,49 @@
+.admin-form {
+    max-width: none;
+    margin: 0;
+}
+
+.admin-form .form-group {
+    max-width: none;
+}
+
+.admin-form .form-textarea {
+    min-height: 120px;
+}
+
+.code-editor {
+    min-height: 480px;
+    font-family: var(--font-code);
+    font-size: 14px;
+    line-height: 1.6;
+    tab-size: 4;
+    white-space: pre;
+}
+
+.admin-table {
+    min-width: 760px;
+    font-size: 14px;
+}
+
+.admin-table td {
+    vertical-align: top;
+}
+
+.table-muted {
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.admin-table .doc-link {
+    font-size: 13px;
+}
+
+.admin-form .form-checkbox {
+    margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+    .admin-form .form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

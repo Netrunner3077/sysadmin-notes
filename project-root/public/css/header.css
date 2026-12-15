@@ -88,8 +88,53 @@
     transition: transform 0.25s ease;
 }
 
-.nav-link-dropdown[aria-expanded="true"] .dropdown-arrow {
+.nav-link-dropdown[aria-expanded="true"] .dropdown-arrow,
+.nav-avatar-button[aria-expanded="true"] .dropdown-arrow {
     transform: rotate(180deg);
+}
+
+.nav-avatar-button {
+    align-items: center;
+    gap: 5px;
+    padding: 3px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.nav-avatar-button:not([hidden]) {
+    display: inline-flex;
+}
+
+.nav-avatar-button:hover,
+.nav-avatar-button[aria-expanded="true"] {
+    background-color: var(--color-burger-hover);
+}
+
+.nav-avatar {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    object-fit: cover;
+    border: 1px solid var(--color-dropdown-border);
+    border-radius: 50%;
+}
+
+.nav-avatar-fallback {
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-on-accent);
+    background-color: var(--color-accent);
+}
+
+.nav-avatar-button .dropdown-arrow {
+    font-size: 14px;
 }
 
 .site-header:not(.nav-enhanced) .dropdown-menu {
@@ -166,6 +211,10 @@
     .nav-enhanced .dropdown-link {
         padding: 10px 14px;
     }
+
+    .nav-enhanced .user-menu {
+        min-width: 250px;
+    }
 }
 
 @media (max-width: 1024px) {
@@ -208,6 +257,10 @@
     .nav-enhanced .dropdown-menu {
         padding-left: 16px;
     }
+
+    .nav-enhanced .nav-avatar-button {
+        min-height: 40px;
+    }
 }
 
 @media (max-width: 480px) {
@@ -230,4 +283,55 @@
 
 .site-header [hidden] {
     display: none;
+}
+
+.nav-logout {
+    display: flex;
+    margin: 0;
+}
+
+.nav-link-button {
+    padding: 0;
+    font: inherit;
+    font-weight: 500;
+    color: var(--color-nav-link);
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.user-menu-header {
+    padding: 10px 14px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--color-dropdown-border);
+}
+
+.user-menu-name {
+    display: block;
+    font-weight: 700;
+    color: var(--color-text-on-dark);
+    overflow-wrap: anywhere;
+}
+
+.user-menu-meta {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--color-text-muted-on-dark);
+}
+
+.user-menu .dropdown-link {
+    width: 100%;
+}
+
+.user-menu .nav-logout {
+    display: block;
+}
+
+.user-menu .nav-link-button {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    text-align: left;
+    border-radius: var(--radius-sm);
 }

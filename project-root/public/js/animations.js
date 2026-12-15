@@ -27,7 +27,6 @@
         const entering = entries.filter(entry => entry.isIntersecting);
         if (!entering.length) return;
 
-        // A jump past a section can skip its intersection entirely.
         const passed = [...pending].filter(element => element.getBoundingClientRect().bottom <= 0);
         for (const element of passed) reveal(element, false);
         for (const entry of entering) {
@@ -49,7 +48,6 @@
     }
 
     for (const element of pending) observer.observe(element);
-    // Observe the footer so End can reveal skipped sections on short screens.
     if (footer) observer.observe(footer);
     revealHashTarget();
     revealDestination(document.activeElement);

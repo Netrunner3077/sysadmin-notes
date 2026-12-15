@@ -8,30 +8,40 @@ use RuntimeException;
 
 final class View
 {
-    /** @param array<string, mixed> $data */
     public static function render(string $template, array $data = []): void
+    {
+        echo self::capture($template, $data);
+    }
+
+    public static function capture(string $template, array $data = []): string
     {
         ob_start();
         try {
             self::includeTemplate('pages/' . $template, $data);
-            $content = ob_get_contents();
+            $content = (string) ob_get_contents();
         } finally {
             ob_end_clean();
         }
 
-        self::includeTemplate('layout', ['content' => $content] + $data);
+        ob_start();
+        try {
+            self::includeTemplate('layout', ['content' => $content] + $data);
+            $html = (string) ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+
+        return $html;
     }
 
-    /** @param array<string, mixed> $data */
     public static function partial(string $template, array $data = []): void
     {
         self::includeTemplate('partials/' . $template, $data);
     }
 
-    /** @param array<string, mixed> $data */
     private static function includeTemplate(string $template, array $data): void
     {
-        if (!preg_match('~\A[a-z0-9_-]+(?:/[a-z0-9_-]+)*\z~', $template)) {
+        if (!preg_match('~^[a-z0-9_-]+(?:/[a-z0-9_-]+)*$~', $template)) {
             throw new RuntimeException('Некорректное имя шаблона.');
         }
 

@@ -32,7 +32,6 @@
         if (select) select.value = theme;
     }
 
-    // Применяем сохранённую тему до появления содержимого страницы.
     syncTheme();
     window.addEventListener("storage", (event) => {
         if (event.key === storageKey || event.key === null) syncTheme();
@@ -48,9 +47,7 @@
             const theme = applyTheme(select.value);
             try {
                 localStorage.setItem(storageKey, theme);
-            } catch {
-                // Тема всё равно применена к открытой странице.
-            }
+            } catch {}
         });
     });
 })();

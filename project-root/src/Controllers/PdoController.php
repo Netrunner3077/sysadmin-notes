@@ -12,12 +12,6 @@ use App\Models\StatsRepository;
 use PDO;
 use Throwable;
 
-/**
- * Учебная страница PDO: подключение, выборка, поиск и один параметр.
- *
- * Страница предназначена для локальной проверки и не является
- * частью публичной навигации курса.
- */
 final class PdoController
 {
     public function index(): void

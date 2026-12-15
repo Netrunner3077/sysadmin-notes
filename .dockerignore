@@ -26,6 +26,12 @@ project-root/html/
 *.log
 temp/
 
+# Файловый кэш и загрузки
+project-root/storage/
+
+# Composer-зависимости ставятся внутри образа
+project-root/vendor/
+
 # Node.js
 node_modules/
 

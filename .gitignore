@@ -16,11 +16,14 @@ sandbox/
 
 # Composer
 /vendor/
-composer.lock
+project-root/vendor/
 
 # Секреты
 .env
 .env.local
+
+# Файловый кэш и загрузки
+project-root/storage/
 
 # AI Контекст & Сессионные заметки
 AGENTS.md

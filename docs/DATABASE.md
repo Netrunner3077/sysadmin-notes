@@ -1,16 +1,17 @@
 # Схема базы данных
 
 Документ фиксирует схему MySQL для проекта **SysAdmin Notes**
-(задачи PHP-17 и PHP-19). Приложение уже подключается к БД через PDO
-и читает главы и статистику на учебной странице `/pdo`, но контент глав
-по-прежнему лежит в `src/Models/Chapter.php` и шаблонах. Схема —
-фундамент для следующих задач (авторизация, прогресс, форум, админка).
+(задачи PHP-17, PHP-19 и PHP-21). Приложение хранит в базе главы и их
+Markdown-контент, пользователей и сессии, прогресс, тесты, комментарии
+к главам и данные форума. Админка редактирует главы и разделы форума
+непосредственно через PDO.
 
 DDL-скрипт: [`database/ddl.sql`](../database/ddl.sql).
 Демонстрационные данные: [`database/seed.sql`](../database/seed.sql).
-Docker монтирует их в `/docker-entrypoint-initdb.d` как `01_ddl.sql`
-и `02_seed.sql`. Повторно скрипты не выполняются, пока существует
-named volume `db_data`.
+Markdown-контент глав: [`database/seed_content.sql`](../database/seed_content.sql).
+Docker монтирует их в `/docker-entrypoint-initdb.d` как `01_ddl.sql`,
+`02_seed.sql` и `03_seed_content.sql`. Повторно скрипты не выполняются,
+пока существует named volume `db_data`.
 
 ## Принятые соглашения
 
@@ -37,9 +38,13 @@ named volume `db_data`.
   с включёнными исключениями и отключённой эмуляцией подготовленных
   запросов.
 - `src/Models/ChapterRepository.php` — выборка опубликованных глав,
-  поиск и получение одной главы по slug через prepared statements.
-- `src/Models/StatsRepository.php` — количество строк в основных таблицах
-  для учебной страницы.
+  создание и обновление Markdown-контента.
+- `src/Models/UserRepository.php` — пользователи, профили и пароли.
+- `src/Models/CommentRepository.php` — комментарии к главам.
+- `src/Models/QuizRepository.php` — тесты и проверка ответов.
+- `src/Models/ProgressRepository.php` — отметки изученных глав.
+- `src/Models/ForumRepository.php` — разделы, темы и сообщения форума.
+- `src/Models/StatsRepository.php` — количество строк в основных таблицах.
 - `src/Controllers/PdoController.php` — страница `/pdo` с подключением,
   статистикой, списком глав, поиском и карточкой главы.
 - `project-root/bin/check-db.php` — CLI-проверка подключения.
@@ -54,19 +59,20 @@ named volume `db_data`.
 | Поле                | Тип                                             | Назначение                                  |
 | ------------------- | ----------------------------------------------- | ------------------------------------------- |
 | `id`                | `BIGINT UNSIGNED`                               | Первичный ключ                              |
+| `username`          | `VARCHAR(50)`                                   | Логин, уникальный                           |
 | `name`              | `VARCHAR(100)`                                  | Отображаемое имя                            |
-| `email`             | `VARCHAR(255)`                                  | Логин, уникальный                           |
+| `email`             | `VARCHAR(255)`                                  | Email для входа, уникальный                 |
 | `password_hash`     | `VARCHAR(255)`                                  | Хеш пароля, не сам пароль                   |
 | `role`              | `ENUM('user','moderator','admin')`              | Роль для разграничения прав                 |
 | `avatar_path`       | `VARCHAR(255) NULL`                             | Путь к аватару                              |
 | `bio`               | `VARCHAR(500) NULL`                             | Краткая информация о пользователе           |
-| `is_blocked`        | `TINYINT(1)`                                    | Признак блокировки                          |
+| `blocked_at`        | `DATETIME NULL`                                 | Дата блокировки; `NULL` — активен           |
 | `email_verified_at` | `DATETIME NULL`                                 | Когда подтверждён email                     |
 | `last_login_at`     | `DATETIME NULL`                                 | Последний успешный вход                     |
 | `created_at`        | `DATETIME`                                      | Дата регистрации                            |
 | `updated_at`        | `DATETIME`                                      | Дата последнего изменения                   |
 
-Индексы: уникальный `email`, обычный `role`.
+Индексы: уникальные `username` и `email`, обычный `role`.
 
 ### `chapters` — главы курса
 
@@ -78,9 +84,9 @@ named volume `db_data`.
 | `part`         | `TINYINT UNSIGNED`        | Номер части курса, 1–3                       |
 | `label`        | `VARCHAR(255)`            | Короткое название для навигации              |
 | `description`  | `VARCHAR(500) NULL`       | Описание для карточки                        |
-| `content`      | `MEDIUMTEXT NULL`         | HTML/Markdown главы (пока не используется)   |
+| `content`      | `MEDIUMTEXT NULL`         | Markdown-контент главы                       |
 | `sort_order`   | `SMALLINT UNSIGNED`       | Порядок внутри части                         |
-| `is_published` | `TINYINT(1)`              | Показывать ли главу на сайте                 |
+| `published_at` | `DATETIME NULL`           | Дата публикации; `NULL` — черновик           |
 | `created_at`   | `DATETIME`                | Дата создания                                |
 | `updated_at`   | `DATETIME`                | Дата последнего изменения                    |
 
@@ -97,6 +103,37 @@ named volume `db_data`.
 
 Составной первичный ключ `(user_id, chapter_id)` не позволяет отметить одну
 главу дважды. Обе связи удаляются каскадно.
+
+### `chapter_comments` — комментарии к главам
+
+| Поле         | Тип                | Назначение                     |
+| ------------ | ------------------ | ------------------------------ |
+| `id`         | `BIGINT UNSIGNED`  | Первичный ключ                 |
+| `chapter_id` | `BIGINT UNSIGNED`  | Ссылка на главу                |
+| `author_id`  | `BIGINT UNSIGNED`  | Автор, может стать `NULL`      |
+| `content`    | `TEXT`             | Текст комментария              |
+| `created_at` | `DATETIME`         | Дата создания                  |
+| `updated_at` | `DATETIME`         | Дата последнего изменения      |
+
+При удалении главы комментарии удаляются каскадно, при удалении
+пользователя поле `author_id` становится `NULL`.
+
+### `quiz_questions` — тесты глав
+
+| Поле            | Тип                 | Назначение                          |
+| --------------- | ------------------- | ----------------------------------- |
+| `id`            | `BIGINT UNSIGNED`   | Первичный ключ                      |
+| `chapter_id`    | `BIGINT UNSIGNED`   | Ссылка на главу                     |
+| `question`      | `VARCHAR(500)`      | Текст вопроса                       |
+| `options`       | `JSON`              | Варианты ответов                    |
+| `correct_index` | `TINYINT UNSIGNED`  | Индекс правильного варианта         |
+| `explanation`   | `VARCHAR(500) NULL` | Пояснение к ответу                  |
+| `sort_order`    | `SMALLINT UNSIGNED` | Порядок вопроса                     |
+| `created_at`    | `DATETIME`          | Дата создания                       |
+| `updated_at`    | `DATETIME`          | Дата последнего изменения           |
+
+Глава считается изученной, когда пользователь отвечает верно на все
+вопросы. Отметка сохраняется в `user_progress`.
 
 ### `boards` — разделы форума
 
@@ -117,11 +154,11 @@ named volume `db_data`.
 | -------------- | -------------------- | --------------------------------------- |
 | `id`           | `BIGINT UNSIGNED`    | Первичный ключ                          |
 | `board_id`     | `BIGINT UNSIGNED`    | Раздел, в котором создана тема          |
-| `user_id`      | `BIGINT UNSIGNED NULL` | Автор темы                            |
+| `author_id`    | `BIGINT UNSIGNED NULL` | Автор темы                            |
 | `title`        | `VARCHAR(255)`       | Заголовок темы                          |
 | `slug`         | `VARCHAR(255)`       | URL-идентификатор внутри раздела        |
 | `is_pinned`    | `TINYINT(1)`         | Закреплена ли тема                      |
-| `is_locked`    | `TINYINT(1)`         | Закрыта ли тема для новых сообщений     |
+| `locked_at`    | `DATETIME NULL`      | Дата закрытия темы; `NULL` — открыта    |
 | `views_count`  | `INT UNSIGNED`       | Счётчик просмотров                      |
 | `last_post_at` | `DATETIME NULL`      | Время последнего сообщения (для сортировки) |
 | `created_at`   | `DATETIME`           | Дата создания                           |
@@ -137,15 +174,14 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 | ------------ | ---------------------- | ------------------------------ |
 | `id`         | `BIGINT UNSIGNED`      | Первичный ключ                 |
 | `thread_id`  | `BIGINT UNSIGNED`      | Тема, к которой относится пост |
-| `user_id`    | `BIGINT UNSIGNED NULL` | Автор сообщения                |
-| `content`    | `MEDIUMTEXT`           | Текст в Markdown/HTML          |
-| `is_edited`  | `TINYINT(1)`           | Был ли пост отредактирован     |
-| `edited_at`  | `DATETIME NULL`        | Время последней правки         |
+| `author_id`  | `BIGINT UNSIGNED NULL` | Автор сообщения                |
+| `content`    | `MEDIUMTEXT`           | Текст сообщения                |
+| `edited_at`  | `DATETIME NULL`        | Время последней правки; `NULL` — не редактировался |
 | `created_at` | `DATETIME`             | Дата публикации                |
 | `updated_at` | `DATETIME`             | Дата последнего изменения      |
 
 При удалении темы её сообщения удаляются каскадно. При удалении автора
-посты остаются с `user_id = NULL`.
+посты остаются с `author_id = NULL`.
 
 ### `comments` — комментарии
 
@@ -153,11 +189,10 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 | ------------ | ---------------------- | ----------------------------------- |
 | `id`         | `BIGINT UNSIGNED`      | Первичный ключ                      |
 | `post_id`    | `BIGINT UNSIGNED`      | Пост, который комментируют          |
-| `user_id`    | `BIGINT UNSIGNED NULL` | Автор комментария                   |
+| `author_id`  | `BIGINT UNSIGNED NULL` | Автор комментария                   |
 | `parent_id`  | `BIGINT UNSIGNED NULL` | Родительский комментарий (дерево)   |
 | `content`    | `TEXT`                 | Текст комментария                   |
-| `is_edited`  | `TINYINT(1)`           | Был ли комментарий отредактирован   |
-| `edited_at`  | `DATETIME NULL`        | Время последней правки              |
+| `edited_at`  | `DATETIME NULL`        | Время последней правки; `NULL` — не редактировался |
 | `created_at` | `DATETIME`             | Дата публикации                     |
 | `updated_at` | `DATETIME`             | Дата последнего изменения           |
 
@@ -165,21 +200,32 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 не удаляются, а становятся корневыми (`SET NULL`). Приложение должно
 проверять, что родитель относится к тому же `post_id`.
 
-### `reactions` — реакции
+### `post_reactions` — реакции на сообщения
 
-| Поле          | Тип                                | Назначение                    |
-| ------------- | ---------------------------------- | ----------------------------- |
-| `id`          | `BIGINT UNSIGNED`                  | Первичный ключ                |
-| `user_id`     | `BIGINT UNSIGNED`                  | Кто поставил реакцию          |
-| `target_type` | `ENUM('post','comment')`           | Тип объекта                   |
-| `target_id`   | `BIGINT UNSIGNED`                  | ID поста или комментария      |
-| `reaction`    | `ENUM('like','useful','thanks')`   | Вид реакции                   |
-| `created_at`  | `DATETIME`                         | Когда поставлена              |
+| Поле         | Тип                              | Назначение                    |
+| ------------ | -------------------------------- | ----------------------------- |
+| `id`         | `BIGINT UNSIGNED`                | Первичный ключ                |
+| `post_id`    | `BIGINT UNSIGNED`                | Сообщение                     |
+| `user_id`    | `BIGINT UNSIGNED`                | Кто поставил реакцию          |
+| `reaction`   | `ENUM('like','useful','thanks')` | Вид реакции                   |
+| `created_at` | `DATETIME`                       | Когда поставлена              |
 
-Уникальный ключ `(user_id, target_type, target_id)` разрешает только одну
-реакцию пользователя на объект. Полиморфная связь не может иметь
-`FOREIGN KEY`; при удалении поста или комментария реакции должен удалять
-код приложения.
+Уникальный ключ `(user_id, post_id)` разрешает только одну реакцию
+пользователя на сообщение. Связи с `posts` и `users` удаляются каскадно.
+
+### `comment_reactions` — реакции на комментарии
+
+| Поле         | Тип                              | Назначение                    |
+| ------------ | -------------------------------- | ----------------------------- |
+| `id`         | `BIGINT UNSIGNED`                | Первичный ключ                |
+| `comment_id` | `BIGINT UNSIGNED`                | Комментарий                   |
+| `user_id`    | `BIGINT UNSIGNED`                | Кто поставил реакцию          |
+| `reaction`   | `ENUM('like','useful','thanks')` | Вид реакции                   |
+| `created_at` | `DATETIME`                       | Когда поставлена              |
+
+Уникальный ключ `(user_id, comment_id)` разрешает только одну реакцию
+пользователя на комментарий. Связи с `comments` и `users` удаляются
+каскадно.
 
 ### `attachments` — вложения
 

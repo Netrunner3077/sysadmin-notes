@@ -16,5 +16,10 @@
 @import "./toc.css";
 @import "./footer.css";
 @import "./gallery.css";
+@import "./reading.css";
+@import "./forum.css";
+@import "./settings.css";
+@import "./admin.css";
+@import "./auth.css";
 @import "./animations.css";
 @import "./media.css";

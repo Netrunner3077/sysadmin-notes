@@ -1,9 +1,30 @@
+<?php
+$escape = static fn (mixed $value): string => htmlspecialchars(
+    (string) $value,
+    ENT_QUOTES | ENT_SUBSTITUTE,
+    'UTF-8',
+);
+
+$partLabels = [
+    1 => 'Часть I. Знакомство',
+    2 => 'Часть II. Инфраструктура',
+    3 => 'Часть III. Продвинутые темы',
+];
+
+$grouped = [1 => [], 2 => [], 3 => []];
+foreach ($chapters as $chapter) {
+    $part = (int) $chapter['part'];
+    if (isset($grouped[$part])) {
+        $grouped[$part][] = $chapter;
+    }
+}
+?>
 <section class="hero">
     <h1 class="hero-title">SysAdmin Notes</h1>
     <p class="hero-subtitle">
         Полный курс о системном администрировании Windows &amp; Linux &mdash;
         от знакомства с профессией до автоматизации и CI/CD.
-        Девять глав, практические примеры, реальные инструменты.
+        <?= $escape($chapterCount) ?> глав, практические примеры, реальные инструменты.
     </p>
     <a class="btn btn-primary" href="/intro">Начать курс</a>
 </section>
@@ -21,108 +42,29 @@
         <li class="skills-item">Параллельные примеры для Windows и Linux.</li>
         <li class="skills-item">Готовые команды и скрипты, которые можно запустить сразу.</li>
         <li class="skills-item">Схемы, таблицы и сравнения для сложных тем.</li>
-        <li class="skills-item">Практические советы по домашней лаборатории и карьере.</li>
+        <li class="skills-item">Тесты после каждой главы и сохранение прогресса в аккаунте.</li>
     </ul>
 </section>
 
-<section class="section section-alt" id="part-1">
-    <h2 class="section-title">Часть I. Знакомство</h2>
+<?php foreach ($partLabels as $part => $label): ?>
+    <?php if ($grouped[$part] === []): ?>
+        <?php continue; ?>
+    <?php endif; ?>
+    <section class="section<?= $part === 2 ? ' section-alt' : '' ?>" id="part-<?= $part ?>">
+        <h2 class="section-title"><?= $escape($label) ?></h2>
 
-    <div class="cards">
-        <article class="card">
-            <h3 class="card-title">Глава 1. Введение в профессию</h3>
-            <p class="card-text">
-                Кто такой системный администратор, чем занимается, какие навыки
-                нужны для старта. Ключевые обязанности и первые шаги в профессии.
-            </p>
-            <a class="doc-link" href="/intro">Читать главу &rarr;</a>
-        </article>
-
-        <article class="card">
-            <h3 class="card-title">Глава 2. Windows и Linux изнутри</h3>
-            <p class="card-text">
-                Архитектура ОС, ядро, драйверы, оболочки. Файловые системы и их
-                сравнение. Иерархия каталогов. Пакетные менеджеры.
-            </p>
-            <a class="doc-link" href="/os">Читать главу &rarr;</a>
-        </article>
-    </div>
-</section>
-
-<section class="section" id="part-2">
-    <h2 class="section-title">Часть II. Инфраструктура</h2>
-
-    <div class="cards">
-        <article class="card">
-            <h3 class="card-title">Глава 3. Сети и протоколы</h3>
-            <p class="card-text">
-                Модель OSI и стек TCP/IP. IP-адресация, маски, CIDR. Ключевые
-                протоколы и порты. Маршрутизация и сетевые службы.
-            </p>
-            <a class="doc-link" href="/networks">Читать главу &rarr;</a>
-        </article>
-
-        <article class="card">
-            <h3 class="card-title">Глава 4. Инструменты и утилиты</h3>
-            <p class="card-text">
-                Диагностика сети, мониторинг системы, работа с файлами.
-                Что важно освоить в первую очередь каждому администратору.
-            </p>
-            <a class="doc-link" href="/tools">Читать главу &rarr;</a>
-        </article>
-
-        <article class="card">
-            <h3 class="card-title">Глава 5. Информационная безопасность</h3>
-            <p class="card-text">
-                Модель угроз и типы атак. Файрволы, аутентификация, шифрование.
-                Аудит, логирование, базовая защита сервера.
-            </p>
-            <a class="doc-link" href="/security">Читать главу &rarr;</a>
-        </article>
-
-        <article class="card">
-            <h3 class="card-title">Глава 6. Резервное копирование</h3>
-            <p class="card-text">
-                Правило 3-2-1 и его современное расширение. Виды бэкапов,
-                RPO и RTO, инструменты для Windows и Linux.
-            </p>
-            <a class="doc-link" href="/backup">Читать главу &rarr;</a>
-        </article>
-    </div>
-</section>
-
-<section class="section section-alt" id="part-3">
-    <h2 class="section-title">Часть III. Продвинутые темы</h2>
-
-    <div class="cards">
-        <article class="card">
-            <h3 class="card-title">Глава 7. Виртуализация и контейнеры</h3>
-            <p class="card-text">
-                Гипервизоры Type 1 и Type 2. VM против контейнера. Docker,
-                Docker Compose, Kubernetes и когда K8s не нужен.
-            </p>
-            <a class="doc-link" href="/virtualization">Читать главу &rarr;</a>
-        </article>
-
-        <article class="card">
-            <h3 class="card-title">Глава 8. Скриптинг и автоматизация</h3>
-            <p class="card-text">
-                Bash и PowerShell. Планировщики cron и Task Scheduler.
-                Ansible, CI/CD, лучшие практики автоматизации.
-            </p>
-            <a class="doc-link" href="/automation">Читать главу &rarr;</a>
-        </article>
-
-        <article class="card">
-            <h3 class="card-title">Глава 9. Полезные ресурсы</h3>
-            <p class="card-text">
-                Книги, курсы, документация и сообщества. Практические площадки
-                и сертификации. Словарь терминов.
-            </p>
-            <a class="doc-link" href="/resources">Читать главу &rarr;</a>
-        </article>
-    </div>
-</section>
+        <div class="cards">
+            <?php foreach ($grouped[$part] as $chapter): ?>
+                <article class="card">
+                    <p class="card-kicker">Глава <?= $escape($chapter['sort_order']) ?></p>
+                    <h3 class="card-title"><?= $escape($chapter['label']) ?></h3>
+                    <p class="card-text"><?= $escape($chapter['description'] ?? '') ?></p>
+                    <a class="doc-link" href="/<?= $escape($chapter['slug']) ?>">Читать главу &rarr;</a>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endforeach; ?>
 
 <section class="section">
     <h2 class="section-title">Дополнительно</h2>
@@ -138,10 +80,19 @@
         </article>
 
         <article class="card">
+            <h3 class="card-title">Форум</h3>
+            <p class="card-text">
+                Обсуждения Linux, Windows, сетей и DevOps. Задайте вопрос
+                и получите ответ от других участников.
+            </p>
+            <a class="doc-link" href="/forum">Перейти на форум &rarr;</a>
+        </article>
+
+        <article class="card">
             <h3 class="card-title">Личный кабинет</h3>
             <p class="card-text">
-                Регистрация и вход. Сохранение прогресса и получение
-                новых материалов по мере публикации.
+                Регистрация и вход. Аватар, никнейм, сохранение прогресса
+                и отметка изученных глав.
             </p>
             <a class="doc-link" href="/auth">Войти &rarr;</a>
         </article>

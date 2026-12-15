@@ -1,23 +1,9 @@
--- SysAdmin Notes — канонический DDL базы данных.
---
--- Создаёт структуру БД: таблицы, внешние ключи и индексы.
--- Демонстрационные данные находятся отдельно: database/seed.sql.
---
--- Скрипт рассчитан на пустую базу. Docker монтирует его как
--- /docker-entrypoint-initdb.d/01_ddl.sql и выполняет один раз, пока
--- named volume db_data пуст. Для повторного применения в разработке:
---   docker compose down -v
---   docker compose up -d --build
---
--- База данных уже выбрана entrypoint-скриптом образа MySQL
--- (переменная MYSQL_DATABASE), поэтому USE здесь не нужен.
-
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET time_zone = '+00:00';
 
--- Пользователи сайта. Пароль хранится только в виде хеша.
 CREATE TABLE users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -30,12 +16,11 @@ CREATE TABLE users (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_users_username (username),
     UNIQUE KEY uq_users_email (email),
     KEY idx_users_role (role)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Пользователи сайта';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Главы курса. content пока не используется: тексты лежат в шаблонах.
 CREATE TABLE chapters (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     slug VARCHAR(100) NOT NULL,
@@ -53,10 +38,8 @@ CREATE TABLE chapters (
     KEY idx_chapters_part_sort (part, sort_order),
     KEY idx_chapters_published (published_at),
     CONSTRAINT chk_chapters_part CHECK (part BETWEEN 1 AND 3)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Главы учебного курса';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Отметки о прохождении глав. Одна запись = глава прочитана пользователем.
 CREATE TABLE user_progress (
     user_id BIGINT UNSIGNED NOT NULL,
     chapter_id BIGINT UNSIGNED NOT NULL,
@@ -67,10 +50,40 @@ CREATE TABLE user_progress (
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     CONSTRAINT fk_user_progress_chapter
         FOREIGN KEY (chapter_id) REFERENCES chapters (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Прогресс пользователей по главам';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Разделы форума: Linux, Windows, Сети, DevOps и т. д.
+CREATE TABLE chapter_comments (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    chapter_id BIGINT UNSIGNED NOT NULL,
+    author_id BIGINT UNSIGNED DEFAULT NULL,
+    content TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_chapter_comments_chapter_created (chapter_id, created_at),
+    KEY idx_chapter_comments_author (author_id),
+    CONSTRAINT fk_chapter_comments_chapter
+        FOREIGN KEY (chapter_id) REFERENCES chapters (id) ON DELETE CASCADE,
+    CONSTRAINT fk_chapter_comments_author
+        FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE quiz_questions (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    chapter_id BIGINT UNSIGNED NOT NULL,
+    question VARCHAR(500) NOT NULL,
+    options JSON NOT NULL,
+    correct_index TINYINT UNSIGNED NOT NULL,
+    explanation VARCHAR(500) DEFAULT NULL,
+    sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_quiz_chapter_sort (chapter_id, sort_order),
+    CONSTRAINT fk_quiz_chapter
+        FOREIGN KEY (chapter_id) REFERENCES chapters (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE boards (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     slug VARCHAR(100) NOT NULL,
@@ -83,10 +96,8 @@ CREATE TABLE boards (
     PRIMARY KEY (id),
     UNIQUE KEY uq_boards_slug (slug),
     KEY idx_boards_visible_sort (is_visible, sort_order)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Разделы форума';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Темы форума. Первое сообщение темы хранится в posts.
 CREATE TABLE threads (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     board_id BIGINT UNSIGNED NOT NULL,
@@ -108,10 +119,8 @@ CREATE TABLE threads (
         FOREIGN KEY (board_id) REFERENCES boards (id) ON DELETE CASCADE,
     CONSTRAINT fk_threads_author
         FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Темы форума';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Сообщения внутри темы.
 CREATE TABLE posts (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     thread_id BIGINT UNSIGNED NOT NULL,
@@ -127,10 +136,8 @@ CREATE TABLE posts (
         FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE,
     CONSTRAINT fk_posts_author
         FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Сообщения форума';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Комментарии к сообщениям. parent_id строит дерево ответов.
 CREATE TABLE comments (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     post_id BIGINT UNSIGNED NOT NULL,
@@ -150,8 +157,7 @@ CREATE TABLE comments (
         FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL,
     CONSTRAINT fk_comments_parent
         FOREIGN KEY (parent_id) REFERENCES comments (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Комментарии к сообщениям форума';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE post_reactions (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -166,8 +172,7 @@ CREATE TABLE post_reactions (
         FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE,
     CONSTRAINT fk_post_reactions_user
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Реакции на сообщения форума';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE comment_reactions (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -182,10 +187,8 @@ CREATE TABLE comment_reactions (
         FOREIGN KEY (comment_id) REFERENCES comments (id) ON DELETE CASCADE,
     CONSTRAINT fk_comment_reactions_user
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Реакции на комментарии';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Вложения к постам и комментариям. В БД хранится путь, а не сам файл.
 CREATE TABLE attachments (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id BIGINT UNSIGNED DEFAULT NULL,
@@ -202,10 +205,8 @@ CREATE TABLE attachments (
     KEY idx_attachments_user (user_id),
     CONSTRAINT fk_attachments_user
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Файлы, прикреплённые к контенту';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Жалобы пользователей на темы, сообщения и комментарии.
 CREATE TABLE reports (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     reporter_id BIGINT UNSIGNED DEFAULT NULL,
@@ -226,5 +227,4 @@ CREATE TABLE reports (
         FOREIGN KEY (reporter_id) REFERENCES users (id) ON DELETE SET NULL,
     CONSTRAINT fk_reports_reviewer
         FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Жалобы на контент';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -5,20 +5,23 @@
     if (!toc) return;
 
     const layout = toc.closest(".chapter-layout");
-    const chapter = layout.querySelector(".chapter-content");
+    const chapter = layout ? layout.querySelector(".chapter-content") : null;
+    if (!chapter) return;
+
     const header = document.querySelector(".site-header");
-    const linksBySection = new Map();
+    const linksByHeading = new Map();
 
     for (const link of toc.querySelectorAll(".toc-link")) {
         const href = link.getAttribute("href");
         if (!href || !href.startsWith("#")) continue;
 
-        const section = document.getElementById(href.slice(1));
-        if (section && chapter.contains(section)) linksBySection.set(section, link);
+        const heading = document.getElementById(href.slice(1));
+        if (heading && chapter.contains(heading)) linksByHeading.set(heading, link);
     }
 
-    const sections = [...chapter.querySelectorAll(".section[id]")].filter(section => linksBySection.has(section));
-    if (!sections.length) return;
+    const headings = [...chapter.querySelectorAll("h2[id], h3[id]")]
+        .filter(heading => linksByHeading.has(heading));
+    if (!headings.length) return;
 
     let activeLink;
     let updatePending = false;
@@ -28,20 +31,24 @@
 
         const viewport = document.documentElement;
         const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-        const readingLine = Math.min(viewport.clientHeight, Math.max(headerBottom + 24, viewport.clientHeight / 3));
-        const atBottom = window.scrollY > 0 && window.scrollY + viewport.clientHeight >= viewport.scrollHeight - 1;
-        let activeSection;
+        const readingLine = Math.min(
+            viewport.clientHeight,
+            Math.max(headerBottom + 24, viewport.clientHeight / 3),
+        );
+        const atBottom = window.scrollY > 0
+            && window.scrollY + viewport.clientHeight >= viewport.scrollHeight - 1;
+        let activeHeading;
 
         if (atBottom) {
-            activeSection = sections[sections.length - 1];
+            activeHeading = headings[headings.length - 1];
         } else {
-            for (const section of sections) {
-                if (section.getBoundingClientRect().top > readingLine) break;
-                activeSection = section;
+            for (const heading of headings) {
+                if (heading.getBoundingClientRect().top > readingLine) break;
+                activeHeading = heading;
             }
         }
 
-        const nextLink = linksBySection.get(activeSection);
+        const nextLink = linksByHeading.get(activeHeading);
         if (nextLink === activeLink) return;
 
         if (activeLink) {
@@ -67,7 +74,7 @@
     const drawer = document.querySelector("#toc-drawer");
     const mobileLayout = window.matchMedia("(max-width: 1024px)");
 
-    if (typeof drawer.showModal === "function") {
+    if (openButton && closeButton && drawer && typeof drawer.showModal === "function") {
         function syncDrawer() {
             const focused = document.activeElement;
             if (mobileLayout.matches) {
@@ -82,7 +89,7 @@
                 if (focused.matches(".toc-link") && toc.contains(focused)) {
                     focused.focus({ preventScroll: true });
                 } else if (focused === openButton || focused === closeButton) {
-                    (activeLink || linksBySection.get(sections[0])).focus({ preventScroll: true });
+                    (activeLink || linksByHeading.get(headings[0])).focus({ preventScroll: true });
                 }
                 openButton.hidden = true;
             }
@@ -117,11 +124,11 @@
             const link = event.target.closest(".toc-link");
             if (!link) return;
 
-            const section = document.getElementById(link.hash.slice(1));
-            if (linksBySection.get(section) !== link) return;
+            const heading = document.getElementById(link.hash.slice(1));
+            if (linksByHeading.get(heading) !== link) return;
 
             drawer.close();
-            section.focus({ preventScroll: true });
+            heading.focus({ preventScroll: true });
         });
 
         mobileLayout.addEventListener("change", syncDrawer);

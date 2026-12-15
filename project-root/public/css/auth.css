@@ -1,0 +1,22 @@
+.auth-section .section-text {
+    max-width: 680px;
+}
+
+.auth-demo-note {
+    max-width: 480px;
+    margin: 20px auto 0;
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-demo-note code {
+    white-space: nowrap;
+}
+
+.auth-panel {
+    margin-top: 8px;
+}
+
+.auth-panel[hidden] {
+    display: none;
+}

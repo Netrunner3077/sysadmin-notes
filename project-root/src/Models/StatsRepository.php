@@ -6,24 +6,12 @@ namespace App\Models;
 
 use PDO;
 
-/**
- * Небольшая сводка по данным сайта для учебной страницы PDO.
- */
 final class StatsRepository
 {
     public function __construct(private readonly PDO $pdo)
     {
     }
 
-    /**
-     * @return array{
-     *     users: int,
-     *     chapters: int,
-     *     threads: int,
-     *     posts: int,
-     *     comments: int
-     * }
-     */
     public function summary(): array
     {
         $statement = $this->pdo->prepare(
@@ -32,7 +20,8 @@ final class StatsRepository
                 (SELECT COUNT(*) FROM chapters) AS chapters,
                 (SELECT COUNT(*) FROM threads) AS threads,
                 (SELECT COUNT(*) FROM posts) AS posts,
-                (SELECT COUNT(*) FROM comments) AS comments'
+                (SELECT COUNT(*) FROM comments) AS comments,
+                (SELECT COUNT(*) FROM chapter_comments) AS chapter_comments'
         );
         $statement->execute();
 
@@ -44,6 +33,7 @@ final class StatsRepository
             'threads' => (int) ($row['threads'] ?? 0),
             'posts' => (int) ($row['posts'] ?? 0),
             'comments' => (int) ($row['comments'] ?? 0),
+            'chapter_comments' => (int) ($row['chapter_comments'] ?? 0),
         ];
     }
 }
