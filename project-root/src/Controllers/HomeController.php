@@ -5,14 +5,21 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Cache;
-use App\Core\Database;
 use App\Core\View;
 use App\Models\ChapterRepository;
 use App\Models\Page;
+use PDO;
 use Throwable;
 
 final class HomeController
 {
+    private ChapterRepository $chapters;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->chapters = new ChapterRepository($pdo);
+    }
+
     public function index(): void
     {
         $cacheable = !\App\Core\Auth::check() && !\App\Core\Auth::hasFlashes();
@@ -27,7 +34,7 @@ final class HomeController
         }
 
         try {
-            $chapters = (new ChapterRepository(Database::connection()))->published();
+            $chapters = $this->chapters->published();
         } catch (Throwable $exception) {
             error_log('Home page: ' . $exception->getMessage());
             http_response_code(503);

@@ -7,17 +7,27 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\AvatarStorage;
 use App\Core\Cache;
-use App\Core\Database;
 use App\Core\View;
 use App\Models\Page;
 use App\Models\StatsRepository;
 use App\Models\UserRepository;
+use PDO;
 use RuntimeException;
 use Throwable;
 
 final class SettingsController
 {
     private const TABS = ['profile', 'security', 'developer'];
+
+    private UserRepository $users;
+
+    private StatsRepository $stats;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->users = new UserRepository($pdo);
+        $this->stats = new StatsRepository($pdo);
+    }
 
     public function index(): void
     {
@@ -36,7 +46,7 @@ final class SettingsController
         ];
 
         if ($tab === 'developer') {
-            $data['stats'] = (new StatsRepository(Database::connection()))->summary();
+            $data['stats'] = $this->stats->summary();
         }
 
         View::render('settings', $data);
@@ -63,13 +73,12 @@ final class SettingsController
         }
 
         try {
-            $users = new UserRepository(Database::connection());
-            if ($users->usernameExists($username, (int) $user['id'])) {
+            if ($this->users->usernameExists($username, (int) $user['id'])) {
                 Auth::flash('error', 'Этот логин уже занят.');
                 header('Location: /settings?tab=profile');
                 return;
             }
-            if ($users->emailExists($email, (int) $user['id'])) {
+            if ($this->users->emailExists($email, (int) $user['id'])) {
                 Auth::flash('error', 'Этот email уже используется.');
                 header('Location: /settings?tab=profile');
                 return;
@@ -83,21 +92,21 @@ final class SettingsController
                 }
             }
 
-            $users->updateProfile(
+            $this->users->updateProfile(
                 (int) $user['id'],
                 $username,
                 $name,
                 $email,
                 $email !== (string) $user['email'],
             );
-            $users->updateBio((int) $user['id'], $bio);
+            $this->users->updateBio((int) $user['id'], $bio);
 
             if ($newAvatar !== null) {
-                $users->updateAvatar((int) $user['id'], $newAvatar);
+                $this->users->updateAvatar((int) $user['id'], $newAvatar);
                 AvatarStorage::delete($user['avatar_path'] !== null ? (string) $user['avatar_path'] : null);
             }
 
-            $updated = $users->findById((int) $user['id']);
+            $updated = $this->users->findById((int) $user['id']);
             if ($updated !== null) {
                 Auth::refresh($updated);
             }
@@ -149,15 +158,14 @@ final class SettingsController
         }
 
         try {
-            $users = new UserRepository(Database::connection());
-            $credentials = $users->findCredentials((int) Auth::id());
+            $credentials = $this->users->findCredentials((int) Auth::id());
             if ($credentials === null || !password_verify($current, (string) $credentials['password_hash'])) {
                 Auth::flash('error', 'Текущий пароль указан неверно.');
                 header('Location: /settings?tab=security');
                 return;
             }
 
-            $users->updatePassword((int) $credentials['id'], password_hash($password, PASSWORD_DEFAULT));
+            $this->users->updatePassword((int) $credentials['id'], password_hash($password, PASSWORD_DEFAULT));
             Auth::flash('success', 'Пароль изменён.');
         } catch (Throwable $exception) {
             error_log('Password update: ' . $exception->getMessage());
@@ -175,10 +183,9 @@ final class SettingsController
         $user = $this->currentUser();
 
         try {
-            $users = new UserRepository(Database::connection());
-            $users->updateAvatar((int) $user['id'], null);
+            $this->users->updateAvatar((int) $user['id'], null);
             AvatarStorage::delete($user['avatar_path'] !== null ? (string) $user['avatar_path'] : null);
-            $updated = $users->findById((int) $user['id']);
+            $updated = $this->users->findById((int) $user['id']);
             if ($updated !== null) {
                 Auth::refresh($updated);
             }
@@ -207,7 +214,7 @@ final class SettingsController
 
     private function currentUser(): array
     {
-        $user = (new UserRepository(Database::connection()))->findById((int) Auth::id());
+        $user = $this->users->findById((int) Auth::id());
         if ($user === null) {
             Auth::logout();
             Auth::flash('error', 'Аккаунт не найден.');

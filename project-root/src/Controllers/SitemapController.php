@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Database;
 use App\Core\Env;
 use App\Models\ChapterRepository;
+use PDO;
 use Throwable;
 
 final class SitemapController
 {
+    private ChapterRepository $chapters;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->chapters = new ChapterRepository($pdo);
+    }
+
     public function index(): void
     {
         try {
-            $chapters = (new ChapterRepository(Database::connection()))->published();
+            $chapters = $this->chapters->published();
         } catch (Throwable $exception) {
             error_log('Sitemap: ' . $exception->getMessage());
             http_response_code(503);

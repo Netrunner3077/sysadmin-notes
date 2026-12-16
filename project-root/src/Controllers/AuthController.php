@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
-use App\Core\Database;
 use App\Core\View;
 use App\Models\Page;
 use App\Models\UserRepository;
+use PDO;
 use PDOException;
 use Throwable;
 
 final class AuthController
 {
+    private UserRepository $users;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->users = new UserRepository($pdo);
+    }
+
     public function index(): void
     {
         if (Auth::check()) {
@@ -45,8 +52,7 @@ final class AuthController
         }
 
         try {
-            $users = new UserRepository(Database::connection());
-            $user = $users->findByLogin($login);
+            $user = $this->users->findByLogin($login);
         } catch (Throwable $exception) {
             error_log('Login: ' . $exception->getMessage());
             Auth::flash('error', 'База данных временно недоступна.');
@@ -66,7 +72,7 @@ final class AuthController
             return;
         }
 
-        $users->touchLogin((int) $user['id']);
+        $this->users->touchLogin((int) $user['id']);
         Auth::login($user);
         Auth::flash('success', 'Вы вошли в аккаунт.');
 
@@ -108,21 +114,19 @@ final class AuthController
         }
 
         try {
-            $pdo = Database::connection();
-            $users = new UserRepository($pdo);
-            if ($users->usernameExists($username)) {
+            if ($this->users->usernameExists($username)) {
                 Auth::flash('error', 'Этот логин уже занят.');
                 header('Location: /auth#register');
                 return;
             }
-            if ($users->emailExists($email)) {
+            if ($this->users->emailExists($email)) {
                 Auth::flash('error', 'Этот email уже зарегистрирован.');
                 header('Location: /auth#register');
                 return;
             }
 
-            $userId = $users->create($username, $name, $email, password_hash($password, PASSWORD_DEFAULT));
-            $user = $users->findById($userId);
+            $userId = $this->users->create($username, $name, $email, password_hash($password, PASSWORD_DEFAULT));
+            $user = $this->users->findById($userId);
             if ($user === null) {
                 throw new \RuntimeException('Не удалось прочитать созданного пользователя.');
             }

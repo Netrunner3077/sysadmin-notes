@@ -6,7 +6,6 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Cache;
-use App\Core\Database;
 use App\Core\Markdown;
 use App\Core\View;
 use App\Models\ChapterRepository;
@@ -14,22 +13,43 @@ use App\Models\CommentRepository;
 use App\Models\Page;
 use App\Models\ProgressRepository;
 use App\Models\QuizRepository;
+use PDO;
 
 final class ChapterController
 {
+    private ChapterRepository $chapters;
+
+    private CommentRepository $comments;
+
+    private QuizRepository $quiz;
+
+    private ProgressRepository $progress;
+
+    private Markdown $markdown;
+
+    private ErrorController $errors;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->chapters = new ChapterRepository($pdo);
+        $this->comments = new CommentRepository($pdo);
+        $this->quiz = new QuizRepository($pdo);
+        $this->progress = new ProgressRepository($pdo);
+        $this->markdown = new Markdown();
+        $this->errors = new ErrorController();
+    }
+
     public function show(string $slug): void
     {
         if (preg_match('~\A[a-z0-9-]{1,100}\z~', $slug) !== 1) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
-        $pdo = Database::connection();
-        $chapters = new ChapterRepository($pdo);
-        $chapter = $chapters->findBySlug($slug, !Auth::isAdmin());
+        $chapter = $this->chapters->findBySlug($slug, !Auth::isAdmin());
 
         if ($chapter === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
@@ -45,12 +65,11 @@ final class ChapterController
             }
         }
 
-        $rendered = (new Markdown())->render((string) ($chapter['content'] ?? ''));
-        $comments = (new CommentRepository($pdo))->forChapter((int) $chapter['id']);
-        $quiz = (new QuizRepository($pdo))->forChapter((int) $chapter['id']);
-        $progress = new ProgressRepository($pdo);
-        $published = $chapters->published();
-        $navigation = $chapters->nextPrevious($published, $slug);
+        $rendered = $this->markdown->render((string) ($chapter['content'] ?? ''));
+        $comments = $this->comments->forChapter((int) $chapter['id']);
+        $quiz = $this->quiz->forChapter((int) $chapter['id']);
+        $published = $this->chapters->published();
+        $navigation = $this->chapters->nextPrevious($published, $slug);
         $userId = Auth::id();
 
         $data = Page::getData('chapter');
@@ -68,7 +87,7 @@ final class ChapterController
         $data['commentsCount'] = count($comments);
         $data['quiz'] = $quiz;
         $data['completed'] = $userId !== null
-            && $progress->isCompleted($userId, (int) $chapter['id']);
+            && $this->progress->isCompleted($userId, (int) $chapter['id']);
         $data['previous'] = $navigation['previous'];
         $data['next'] = $navigation['next'];
         $data['canComment'] = Auth::check();
@@ -100,14 +119,13 @@ final class ChapterController
         $content = is_string($_POST['content'] ?? null) ? trim($_POST['content']) : '';
 
         if (preg_match('~\A[a-z0-9-]{1,100}\z~', $slug) !== 1) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
-        $pdo = Database::connection();
-        $chapter = (new ChapterRepository($pdo))->findBySlug($slug, !Auth::isAdmin());
+        $chapter = $this->chapters->findBySlug($slug, !Auth::isAdmin());
         if ($chapter === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
@@ -118,7 +136,7 @@ final class ChapterController
             return;
         }
 
-        (new CommentRepository($pdo))->create((int) $chapter['id'], (int) Auth::id(), $content);
+        $this->comments->create((int) $chapter['id'], (int) Auth::id(), $content);
         Cache::forget('chapter-' . $slug);
         Auth::flash('success', 'Комментарий добавлен.');
         header('Location: /' . rawurlencode($slug) . '#comments');
@@ -136,14 +154,13 @@ final class ChapterController
 
         $slug = is_string($_POST['slug'] ?? null) ? trim($_POST['slug']) : '';
         if (preg_match('~\A[a-z0-9-]{1,100}\z~', $slug) !== 1) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
-        $pdo = Database::connection();
-        $chapter = (new ChapterRepository($pdo))->findBySlug($slug, !Auth::isAdmin());
+        $chapter = $this->chapters->findBySlug($slug, !Auth::isAdmin());
         if ($chapter === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
@@ -152,13 +169,12 @@ final class ChapterController
             $answers = [];
         }
 
-        $quiz = new QuizRepository($pdo);
-        $result = $quiz->grade((int) $chapter['id'], $answers);
+        $result = $this->quiz->grade((int) $chapter['id'], $answers);
 
         if ($result['passed']) {
-            (new ProgressRepository($pdo))->markCompleted((int) Auth::id(), (int) $chapter['id']);
+            $this->progress->markCompleted((int) Auth::id(), (int) $chapter['id']);
             Cache::forget('chapter-' . $slug);
-            Auth::flash('success', 'Все ответы верные. Глава отмечена как изученная.');
+            Auth::flash('success', 'Все ответы верны. Глава отмечена как изученная.');
         } else {
             Auth::flash(
                 'error',

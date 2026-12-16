@@ -23,11 +23,14 @@ final class AdminController
 
     private StatsRepository $stats;
 
+    private ErrorController $errors;
+
     public function __construct(PDO $pdo)
     {
         $this->chapters = new ChapterRepository($pdo);
         $this->forums = new ForumRepository($pdo);
         $this->stats = new StatsRepository($pdo);
+        $this->errors = new ErrorController();
     }
 
     public function index(): void
@@ -63,13 +66,13 @@ final class AdminController
         Auth::requireAdmin();
 
         if (ctype_digit($id) !== true || (int) $id < 1) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
         $chapter = $this->chapters->findById((int) $id);
         if ($chapter === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
@@ -90,7 +93,7 @@ final class AdminController
         $existing = $id > 0 ? $this->chapters->findById($id) : null;
 
         if ($id > 0 && $existing === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
@@ -241,3 +244,4 @@ final class AdminController
         View::render('admin_chapter', $data);
     }
 }
+

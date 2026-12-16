@@ -5,27 +5,35 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
-use App\Core\Database;
 use App\Core\Str;
 use App\Core\View;
 use App\Models\ForumRepository;
 use App\Models\Page;
+use PDO;
 use Throwable;
 
 final class ForumController
 {
+    private ForumRepository $forums;
+
+    private ErrorController $errors;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->forums = new ForumRepository($pdo);
+        $this->errors = new ErrorController();
+    }
+
     public function index(): void
     {
-        $pdo = Database::connection();
-        $repository = new ForumRepository($pdo);
-        $boards = $repository->boards();
+        $boards = $this->forums->boards();
         $boardSlug = is_string($_GET['board'] ?? null) ? trim($_GET['board']) : '';
         $selectedBoard = null;
 
         if ($boardSlug !== '') {
-            $selectedBoard = $repository->boardBySlug($boardSlug);
+            $selectedBoard = $this->forums->boardBySlug($boardSlug);
             if ($selectedBoard === null) {
-                (new ErrorController())->notFound();
+                $this->errors->notFound();
                 return;
             }
         }
@@ -33,7 +41,7 @@ final class ForumController
         $data = Page::getData('forum') + [
             'boards' => $boards,
             'selectedBoard' => $selectedBoard,
-            'threads' => $repository->threads($selectedBoard !== null ? (int) $selectedBoard['id'] : null),
+            'threads' => $this->forums->threads($selectedBoard !== null ? (int) $selectedBoard['id'] : null),
         ];
 
         View::render('forum', $data);
@@ -42,25 +50,23 @@ final class ForumController
     public function thread(string $id): void
     {
         if (ctype_digit($id) !== true || (int) $id < 1) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
-        $pdo = Database::connection();
-        $repository = new ForumRepository($pdo);
-        $thread = $repository->threadById((int) $id);
+        $thread = $this->forums->threadById((int) $id);
 
         if ($thread === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
-        $repository->incrementViews((int) $thread['id']);
+        $this->forums->incrementViews((int) $thread['id']);
         $thread['views_count'] = (int) $thread['views_count'] + 1;
 
         $data = Page::getData('thread') + [
             'thread' => $thread,
-            'posts' => $repository->posts((int) $thread['id']),
+            'posts' => $this->forums->posts((int) $thread['id']),
             'canReply' => Auth::check() && $thread['locked_at'] === null,
         ];
         $data['title'] = $thread['title'] . ' — Форум SysAdmin Notes';
@@ -77,12 +83,10 @@ final class ForumController
     {
         Auth::requireLogin();
 
-        $pdo = Database::connection();
-        $repository = new ForumRepository($pdo);
         $boardSlug = is_string($_GET['board'] ?? null) ? trim($_GET['board']) : '';
-        $board = $boardSlug !== '' ? $repository->boardBySlug($boardSlug) : null;
+        $board = $boardSlug !== '' ? $this->forums->boardBySlug($boardSlug) : null;
 
-        $this->renderForm($repository, $board, [], []);
+        $this->renderForm($board, [], []);
     }
 
     public function createThread(): void
@@ -95,10 +99,8 @@ final class ForumController
             return;
         }
 
-        $pdo = Database::connection();
-        $repository = new ForumRepository($pdo);
         $boardId = (int) ($_POST['board_id'] ?? 0);
-        $board = $repository->boardById($boardId);
+        $board = $this->forums->boardById($boardId);
         $title = is_string($_POST['title'] ?? null) ? trim($_POST['title']) : '';
         $content = is_string($_POST['content'] ?? null) ? trim($_POST['content']) : '';
 
@@ -119,7 +121,7 @@ final class ForumController
 
         if ($errors !== []) {
             http_response_code(422);
-            $this->renderForm($repository, $board, $errors, [
+            $this->renderForm($board, $errors, [
                 'title' => $title,
                 'content' => $content,
             ]);
@@ -127,7 +129,7 @@ final class ForumController
         }
 
         try {
-            $threadId = $repository->createThread($boardId, (int) Auth::id(), $title, $content);
+            $threadId = $this->forums->createThread($boardId, (int) Auth::id(), $title, $content);
             Auth::flash('success', 'Тема создана.');
             header('Location: /forum/thread/' . $threadId);
         } catch (Throwable $exception) {
@@ -150,12 +152,10 @@ final class ForumController
         $threadId = (int) ($_POST['thread_id'] ?? 0);
         $content = is_string($_POST['content'] ?? null) ? trim($_POST['content']) : '';
 
-        $pdo = Database::connection();
-        $repository = new ForumRepository($pdo);
-        $thread = $repository->threadById($threadId);
+        $thread = $this->forums->threadById($threadId);
 
         if ($thread === null) {
-            (new ErrorController())->notFound();
+            $this->errors->notFound();
             return;
         }
 
@@ -173,7 +173,7 @@ final class ForumController
         }
 
         try {
-            $repository->createPost($threadId, (int) Auth::id(), $content);
+            $this->forums->createPost($threadId, (int) Auth::id(), $content);
             Auth::flash('success', 'Ответ добавлен.');
             header('Location: /forum/thread/' . $threadId . '#posts');
         } catch (Throwable $exception) {
@@ -183,12 +183,10 @@ final class ForumController
         }
     }
 
-    private function renderForm(ForumRepository $repository, ?array $board, array $errors, array $old): void
+    private function renderForm(?array $board, array $errors, array $old): void
     {
-        $boards = $repository->boards();
-
         $data = Page::getData('forum_new') + [
-            'boards' => $boards,
+            'boards' => $this->forums->boards(),
             'selectedBoard' => $board,
             'errors' => $errors,
             'old' => $old,
