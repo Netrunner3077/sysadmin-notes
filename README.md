@@ -301,6 +301,7 @@ project-root/
 
 ```text
 project-root/
+├── bin/check-db.php            CLI-проверка подключения к MySQL
 ├── public/                     Публичный веб-корень
 │   ├── index.php               Точка входа PHP
 │   ├── css/                    Стили и импорты main.css
@@ -309,6 +310,7 @@ project-root/
 └── src/
     ├── autoload.php            Автозагрузка классов App\
     ├── Core/
+    │   ├── Database.php        PDO-подключение к MySQL
     │   ├── Router.php          Маршруты и перенаправления
     │   └── View.php            Рендеринг шаблонов
     ├── Controllers/            Главная, главы, галерея, вход, настройки и ошибки
@@ -320,8 +322,12 @@ project-root/
         ├── partials/           Шапка, подвал, хлебные крошки, оглавление
         └── pages/              Шаблоны 13 страниц и страницы ошибки 404
 
-docker/                         Образы Nginx и PHP-FPM
-docker-compose.yml              Запуск обоих контейнеров
+docker/                         Docker-образы и init-скрипты
+├── mysql/init/01_schema.sql    Начальная схема базы данных
+├── nginx/                      Образ Nginx
+└── php/                        Образ PHP-FPM
+docker-compose.yml              Nginx + PHP-FPM + MySQL
+.env.example                    Шаблон переменных окружения
 ```
 
 `Core/` содержит общие инструменты маршрутизации и рендеринга.
@@ -393,14 +399,54 @@ php -S 127.0.0.1:8000 -t project-root/public project-root/public/index.php
 
 ### Docker Compose
 
-Выполните команду из корня репозитория.
+1. Создайте локальный файл окружения и замените пароли в нём. Файл `.env`
+   не попадает в Git.
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   В Bash та же команда выглядит так: `cp .env.example .env`.
+
+2. Запустите контейнеры из корня репозитория.
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Откройте [главную страницу](http://localhost:8080/). Повторите команду
+   после изменения файлов сайта, чтобы пересобрать образ со свежими ресурсами.
+
+MySQL доступен только на локальном интерфейсе хоста:
+`127.0.0.1:${DB_HOST_PORT}` (по умолчанию `3306`). PHP подключается к БД
+по внутреннему имени сервиса `db`. При первом запуске контейнер выполняет
+`docker/mysql/init/01_schema.sql` и создаёт таблицы. Скрипт не запускается
+повторно, пока существует volume `db_data`; команда `docker compose down -v`
+удаляет этот volume вместе со всеми данными. Описание таблиц и связей —
+в [`docs/DATABASE.md`](docs/DATABASE.md).
+
+Пароли из `.env` применяются только при первом создании volume. Если
+изменить их позже, MySQL продолжит использовать старые: для локальной
+разработки проще пересоздать volume, а на реальных данных пароль меняют
+SQL-командой `ALTER USER`.
+
+Проверить подключение из PHP:
 
 ```bash
-docker compose up -d --build
+docker compose exec php php bin/check-db.php
 ```
 
-Откройте [главную страницу](http://localhost:8080/). Повторите команду после
-изменения файлов сайта, чтобы пересобрать образ со свежими ресурсами.
+Посмотреть таблицы в MySQL:
+
+```bash
+make shell-db
+```
+
+Внутри контейнера выполните:
+
+```bash
+mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE" -e "SHOW TABLES;"
+```
 
 ### Маршруты
 
