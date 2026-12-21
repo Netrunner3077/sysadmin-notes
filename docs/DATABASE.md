@@ -23,7 +23,7 @@ named volume `db_data`.
 - Внешние ключи называются `fk_<таблица>_<поле>`, уникальные индексы —
   `uq_<таблица>_<поля>`, обычные индексы — `idx_<таблица>_<поля>`.
 - Пароли хранятся только как результат `password_hash()`.
-- При удалении пользователя его контент не удаляется: `user_id` становится
+- При удалении пользователя его контент не удаляется: `author_id` становится
   `NULL` (`ON DELETE SET NULL`). Прогресс и реакции удаляются каскадно.
 
 ## ER-диаграмма
@@ -44,7 +44,7 @@ named volume `db_data`.
 | `role`              | `ENUM('user','moderator','admin')`              | Роль для разграничения прав                 |
 | `avatar_path`       | `VARCHAR(255) NULL`                             | Путь к аватару                              |
 | `bio`               | `VARCHAR(500) NULL`                             | Краткая информация о пользователе           |
-| `is_blocked`        | `TINYINT(1)`                                    | Признак блокировки                          |
+| `blocked_at`        | `DATETIME NULL`                                 | Дата блокировки; `NULL` — активен           |
 | `email_verified_at` | `DATETIME NULL`                                 | Когда подтверждён email                     |
 | `last_login_at`     | `DATETIME NULL`                                 | Последний успешный вход                     |
 | `created_at`        | `DATETIME`                                      | Дата регистрации                            |
@@ -60,11 +60,11 @@ named volume `db_data`.
 | `slug`         | `VARCHAR(100)`            | URL-идентификатор (`intro`, `networks`, …)   |
 | `title`        | `VARCHAR(255)`            | Заголовок страницы                           |
 | `part`         | `TINYINT UNSIGNED`        | Номер части курса, 1–3                       |
-| `label`        | `VARCHAR(255)`            | Короткое название для навигации              |
+| `label`        | `VARCHAR(255)`            | Короткое название для карточек и навигации   |
 | `description`  | `VARCHAR(500) NULL`       | Описание для карточки                        |
-| `content`      | `MEDIUMTEXT NULL`         | HTML/Markdown главы (пока не используется)   |
+| `content`      | `MEDIUMTEXT NULL`         | Markdown-контент главы (используется в PHP-21) |
 | `sort_order`   | `SMALLINT UNSIGNED`       | Порядок внутри части                         |
-| `is_published` | `TINYINT(1)`              | Показывать ли главу на сайте                 |
+| `published_at` | `DATETIME NULL`           | Дата публикации; `NULL` — черновик           |
 | `created_at`   | `DATETIME`                | Дата создания                                |
 | `updated_at`   | `DATETIME`                | Дата последнего изменения                    |
 
@@ -101,11 +101,11 @@ named volume `db_data`.
 | -------------- | -------------------- | --------------------------------------- |
 | `id`           | `BIGINT UNSIGNED`    | Первичный ключ                          |
 | `board_id`     | `BIGINT UNSIGNED`    | Раздел, в котором создана тема          |
-| `user_id`      | `BIGINT UNSIGNED NULL` | Автор темы                            |
+| `author_id`    | `BIGINT UNSIGNED NULL` | Автор темы                            |
 | `title`        | `VARCHAR(255)`       | Заголовок темы                          |
 | `slug`         | `VARCHAR(255)`       | URL-идентификатор внутри раздела        |
 | `is_pinned`    | `TINYINT(1)`         | Закреплена ли тема                      |
-| `is_locked`    | `TINYINT(1)`         | Закрыта ли тема для новых сообщений     |
+| `locked_at`    | `DATETIME NULL`      | Дата закрытия темы; `NULL` — открыта    |
 | `views_count`  | `INT UNSIGNED`       | Счётчик просмотров                      |
 | `last_post_at` | `DATETIME NULL`      | Время последнего сообщения (для сортировки) |
 | `created_at`   | `DATETIME`           | Дата создания                           |
@@ -121,15 +121,14 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 | ------------ | ---------------------- | ------------------------------ |
 | `id`         | `BIGINT UNSIGNED`      | Первичный ключ                 |
 | `thread_id`  | `BIGINT UNSIGNED`      | Тема, к которой относится пост |
-| `user_id`    | `BIGINT UNSIGNED NULL` | Автор сообщения                |
-| `content`    | `MEDIUMTEXT`           | Текст в Markdown/HTML          |
-| `is_edited`  | `TINYINT(1)`           | Был ли пост отредактирован     |
-| `edited_at`  | `DATETIME NULL`        | Время последней правки         |
+| `author_id`  | `BIGINT UNSIGNED NULL` | Автор сообщения                |
+| `content`    | `MEDIUMTEXT`           | Текст сообщения                |
+| `edited_at`  | `DATETIME NULL`        | Время последней правки; `NULL` — не редактировался |
 | `created_at` | `DATETIME`             | Дата публикации                |
 | `updated_at` | `DATETIME`             | Дата последнего изменения      |
 
 При удалении темы её сообщения удаляются каскадно. При удалении автора
-посты остаются с `user_id = NULL`.
+посты остаются с `author_id = NULL`.
 
 ### `comments` — комментарии
 
@@ -137,11 +136,10 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 | ------------ | ---------------------- | ----------------------------------- |
 | `id`         | `BIGINT UNSIGNED`      | Первичный ключ                      |
 | `post_id`    | `BIGINT UNSIGNED`      | Пост, который комментируют          |
-| `user_id`    | `BIGINT UNSIGNED NULL` | Автор комментария                   |
+| `author_id`  | `BIGINT UNSIGNED NULL` | Автор комментария                   |
 | `parent_id`  | `BIGINT UNSIGNED NULL` | Родительский комментарий (дерево)   |
 | `content`    | `TEXT`                 | Текст комментария                   |
-| `is_edited`  | `TINYINT(1)`           | Был ли комментарий отредактирован   |
-| `edited_at`  | `DATETIME NULL`        | Время последней правки              |
+| `edited_at`  | `DATETIME NULL`        | Время последней правки; `NULL` — не редактировался |
 | `created_at` | `DATETIME`             | Дата публикации                     |
 | `updated_at` | `DATETIME`             | Дата последнего изменения           |
 
@@ -149,21 +147,32 @@ last_post_at)` ускоряет вывод списка тем: сначала �
 не удаляются, а становятся корневыми (`SET NULL`). Приложение должно
 проверять, что родитель относится к тому же `post_id`.
 
-### `reactions` — реакции
+### `post_reactions` — реакции на сообщения
 
-| Поле          | Тип                                | Назначение                    |
-| ------------- | ---------------------------------- | ----------------------------- |
-| `id`          | `BIGINT UNSIGNED`                  | Первичный ключ                |
-| `user_id`     | `BIGINT UNSIGNED`                  | Кто поставил реакцию          |
-| `target_type` | `ENUM('post','comment')`           | Тип объекта                   |
-| `target_id`   | `BIGINT UNSIGNED`                  | ID поста или комментария      |
-| `reaction`    | `ENUM('like','useful','thanks')`   | Вид реакции                   |
-| `created_at`  | `DATETIME`                         | Когда поставлена              |
+| Поле         | Тип                              | Назначение                    |
+| ------------ | -------------------------------- | ----------------------------- |
+| `id`         | `BIGINT UNSIGNED`                | Первичный ключ                |
+| `post_id`    | `BIGINT UNSIGNED`                | Сообщение                     |
+| `user_id`    | `BIGINT UNSIGNED`                | Кто поставил реакцию          |
+| `reaction`   | `ENUM('like','useful','thanks')` | Вид реакции                   |
+| `created_at` | `DATETIME`                       | Когда поставлена              |
 
-Уникальный ключ `(user_id, target_type, target_id)` разрешает только одну
-реакцию пользователя на объект. Полиморфная связь не может иметь
-`FOREIGN KEY`; при удалении поста или комментария реакции должен удалять
-код приложения.
+Уникальный ключ `(user_id, post_id)` разрешает только одну реакцию
+пользователя на сообщение. Связи с `posts` и `users` удаляются каскадно.
+
+### `comment_reactions` — реакции на комментарии
+
+| Поле         | Тип                              | Назначение                    |
+| ------------ | -------------------------------- | ----------------------------- |
+| `id`         | `BIGINT UNSIGNED`                | Первичный ключ                |
+| `comment_id` | `BIGINT UNSIGNED`                | Комментарий                   |
+| `user_id`    | `BIGINT UNSIGNED`                | Кто поставил реакцию          |
+| `reaction`   | `ENUM('like','useful','thanks')` | Вид реакции                   |
+| `created_at` | `DATETIME`                       | Когда поставлена              |
+
+Уникальный ключ `(user_id, comment_id)` разрешает только одну реакцию
+пользователя на комментарий. Связи с `comments` и `users` удаляются
+каскадно.
 
 ### `attachments` — вложения
 
